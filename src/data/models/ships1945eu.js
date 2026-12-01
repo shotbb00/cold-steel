@@ -292,7 +292,7 @@ export const buildNarvik = ship(() => {
       box(8, 3, 12, { y: fb + 1.5, z: 32, color: c.upper }),
       box(6.5, 3, 7, { y: fb + 4.5, z: 33, color: c.upper }),           // the bridge
       ...windows(0, fb + 5.5, 33, 6.5, 7),
-      box(3.4, 1.6, 0.3, { y: fb + 7.5, z: 34, color: c.upper }),       // the FuMO 21 'mattress'
+      box(3.4, 1.6, 0.3, { y: fb + 7.5, z: 33.1, color: c.upper }),     // the FuMO 21 'mattress', on the rangefinder's face
       box(3, 2, 3, { y: fb + 7, z: 31.5, color: c.gun }),
       cyl(0.35, 0.35, 4, { y: fb + 7.6, z: 31.5, rz: Math.PI / 2, color: c.gun }, 8),
       ...mast(c, 0, fb + 3, 27, 15, { rake: 0.06, yard: 7 }),
@@ -301,7 +301,7 @@ export const buildNarvik = ship(() => {
       ...funnel(c, 0, fb + 2.4, -4, 2, 7, 0.06, { oval: 1.3 }), cap(c, -4 - 0.4, fb + 9.5, 2),
       ...[-1, 1].map((s) => aa(c, s * 2.8, fb + 2.4, 4, { n: 2, ry: s * Math.PI / 2, cal: 0.06, len: 2.6 })),   // 3.7 cm twins
       box(7, 2.4, 12, { y: fb + 1.2, z: -28, color: c.upper }),         // the after deckhouse
-      ...[-1, 1].flatMap((s) => [-15, 22].map((z) => oerlikon(c, s * 3.6, z > 0 ? fb + 3 : fb + 2.4, z, s * Math.PI / 2))),
+      ...[-1, 1].flatMap((s) => [-12, 27].map((z) => oerlikon(c, s * 3.1, z > 0 ? fb + 3 : fb + 2.4, z, s * Math.PI / 2))), // on the deckhouse roofs, not past their ends
       ...[-1, 1].map((s) => boat(c, s * 4.8, fb + 0.2, 8, 7, s)),
       ...searchlight(c, 0, fb + 2.4, -14),
       ...depthCharges(c, H, -60, 2),
@@ -312,7 +312,7 @@ export const buildNarvik = ship(() => {
       { geo: single, at: [0, fb + 0.1, -38], aft: true, arc: 5 },
       { geo: single, at: [0, fb + 0.1, -48], aft: true, arc: 5 },
     ],
-    torps: [{ geo: torpedoMount(c, 4), at: [0, fb + 2.5, 5] }, { geo: torpedoMount(c, 4), at: [0, fb + 0.2, -16] }],
+    torps: [{ geo: torpedoMount(c, 4), at: [0, fb + 2.5, 5] }, { geo: torpedoMount(c, 4), at: [0, H.top(-16) + 0.12, -16] }],
   };
 });
 

@@ -81,6 +81,15 @@ export function stationHull(stations, opts = {}, axis = 'z') {
 }
 
 /**
+ * A welded plate turret (German style): a flat roof and straight sides sloping in by `slope`
+ * (run per metre of height; 0 = vertical). sections: [[z, halfWidth at the bottom, height, slope?], …]
+ * front to back, as stationHull stations, so the front and back plates slope too.
+ */
+export function plateTurret(sections, opts = {}, slope = 0.35) {
+  return stationHull(sections.map(([z, w, h, s = slope]) => [z, [[0, 0], [w, 0], [Math.max(0.05, w - h * s), h], [0, h]]]), opts);
+}
+
+/**
  * A cast turret (T-72, T-80): one smooth casting swept through sections [[z, halfWidth, height], …]
  * from the gun end back, low and wide with thick cheeks, its underside cut flat at the turret
  * ring (y = 0). `e` > 2 flattens the roof and squares the shoulders a little.

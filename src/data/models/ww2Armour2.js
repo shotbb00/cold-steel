@@ -7,7 +7,7 @@
 // Contract: render/RigRenderer.js.
 import * as THREE from 'three';
 import { P, merge, pair, grime } from '../units/geometry.js';
-import { stationHull, castTurret, trackedHull, runningGear, roadWheelGeometry, meshAdder } from './vehicleCommon.js';
+import { stationHull, castTurret, plateTurret, trackedHull, runningGear, roadWheelGeometry, meshAdder } from './vehicleCommon.js';
 import { rig, skirts, whiteStar, balkenkreuz, redStar } from './ww2Armour.js';
 import { vehicle, wheeled, tracked } from './support.js';
 import { buildWw2Soldier } from './ww2Soldier.js';
@@ -101,13 +101,13 @@ export const buildWhPanther = (mats) => rig(once('panther', () => {
       ...[-1, 1].flatMap((s) => balkenkreuz(s * 1.82, 1.35, -0.4, 0.26)),
     ]), 1.25, 0.3),
     turret: grime(merge([
-      castTurret([[1.0, 0.75, 0.75], [0.8, 0.95, 0.8], [-1.0, 1.05, 0.8], [-2.1, 0.95, 0.72], [-2.25, 0.7, 0.6]], { color: GELB, ...C }, 4),
+      plateTurret([[1.0, 0.8, 0.75, 0.6], [0.8, 0.98, 0.8], [-1.0, 1.05, 0.8], [-2.15, 0.98, 0.74], [-2.25, 0.85, 0.66, 0.5]], { color: GELB, ...C }, 0.45), // the Panther's sloped plates
       P.cyl(0.33, 0.35, 0.25, { x: 0.45, y: 0.85, z: -1.0, color: GELB, ...C }, 14),          // the cupola
       P.box(0.9, 0.75, 0.45, { y: 0.4, z: 1.15, color: GELB, ...C }),                          // the "chin" mantlet
     ]), 0.9, 0.0, 0.3),
-    gun: barrel(4.9, 0.055, GELB),
+    gun: barrel(3.3, 0.055, GELB), // the 7.5 cm L/70: 8.66 m over all
   };
-}), mats, { turretAt: [0, 1.85, 0.0], gunAt: [0, 0.42, 1.3], muzzle: 5.35 });
+}), mats, { turretAt: [0, 1.85, 0.0], gunAt: [0, 0.42, 1.3], muzzle: 3.75 });
 
 export const buildFjTiger = (mats) => rig(once('tiger', () => {
   const gear = interleaved({ halfWidth: 1.45, length: 4.2, wheels: 8, wheelR: 0.4, sprocket: 1, trackWidth: 0.72, wheelColor: GELB_DK });
@@ -123,14 +123,14 @@ export const buildFjTiger = (mats) => rig(once('tiger', () => {
     ]), 1.25, 0.3),
     turret: grime(merge([
       // the horseshoe: wide, near-vertical sides curving round the back
-      castTurret([[1.05, 1.1, 0.85], [0.7, 1.35, 0.88], [-0.9, 1.35, 0.88], [-1.6, 1.15, 0.85], [-1.85, 0.7, 0.75]], { color: GELB, ...C }, 6),
+      plateTurret([[1.05, 1.15, 0.86], [0.75, 1.35, 0.88], [-0.9, 1.35, 0.88], [-1.55, 1.15, 0.86], [-1.8, 0.75, 0.8]], { color: GELB, ...C }, 0.04), // the Tiger's horseshoe: near-vertical sides, flat roof
       P.cyl(0.35, 0.37, 0.28, { x: -0.6, y: 0.95, z: -0.8, color: GELB, ...C }, 14),
       P.box(1.55, 0.85, 0.3, { y: 0.45, z: 1.15, color: GELB, ...C }),                          // the flat mantlet
       ...pair((s) => P.box(0.3, 0.12, 0.12, { x: s * 1.05, y: 0.75, z: 1.05, color: STEEL })), // smoke dischargers
     ]), 0.9, 0.0, 0.3),
-    gun: barrel(4.3, 0.07, GELB),
+    gun: barrel(3.15, 0.07, GELB), // the 8.8 cm L/56: 8.45 m over all
   };
-}), mats, { turretAt: [0, 1.85, 0.2], gunAt: [0, 0.45, 1.3], muzzle: 4.75 });
+}), mats, { turretAt: [0, 1.85, 0.2], gunAt: [0, 0.45, 1.3], muzzle: 3.6 });
 
 // ---------------------------------------------------------------- recon
 
@@ -281,9 +281,9 @@ export const buildWhJagdpanzerIV = (mats) => rig(once('jp4', () => {
       ...[-1, 1].flatMap((s) => balkenkreuz(s * 1.5, 1.15, -0.6, 0.24)),
     ]), 1.25, 0.3),
     turret: merge([castTurret([[0.45, 0.25, 0.32], [0.2, 0.36, 0.38], [0.0, 0.38, 0.4]], { color: GELB, ...C }, 2.4)]),
-    gun: barrel(4.4, 0.055, GELB, 'none'),
+    gun: barrel(3.5, 0.055, GELB, 'none'), // the 7.5 cm L/70: 8.58 m over all
   };
-}), mats, { turretAt: [-0.2, 1.4, 1.85], gunAt: [0, 0.08, 0.3], muzzle: 4.7, arc: 0.18 });
+}), mats, { turretAt: [-0.2, 1.4, 1.85], gunAt: [0, 0.08, 0.3], muzzle: 3.8, arc: 0.18 });
 
 export const buildFjHetzer = (mats) => rig(once('hetzer', () => {
   const gear = runningGear({ halfWidth: 1.05, length: 3.0, wheels: 4, wheelR: 0.39, sprocket: 1, rollers: 1, trackWidth: 0.35, wheelColor: GELB_DK });

@@ -16,7 +16,7 @@
 import * as THREE from 'three';
 import { P, merge, pair, grime } from '../units/geometry.js';
 import { buildWw2Soldier } from './ww2Soldier.js';
-import { stationHull, castTurret, trackedHull, runningGear, roadWheelGeometry, spinningWheels, distanceDriven, groundTilt, meshAdder } from './vehicleCommon.js';
+import { stationHull, castTurret, plateTurret, trackedHull, runningGear, roadWheelGeometry, spinningWheels, distanceDriven, groundTilt, meshAdder } from './vehicleCommon.js';
 
 const OD = 0x4d4f34;
 const OD_DK = 0x3c3e28;
@@ -225,18 +225,18 @@ export const buildWhPanzerIV = (mats) => rig(once('pz4', () => {
       ...[-1, 1].flatMap((s) => balkenkreuz(s * 1.5, 1.18, -0.4, 0.26)),
     ]), 1.25, 0.3),
     turret: grime(merge([
-      castTurret([[1.15, 0.58, 0.6], [0.95, 0.78, 0.66], [-0.6, 0.85, 0.66], [-1.25, 0.78, 0.6], [-1.35, 0.6, 0.5]], { color: GELB, ...C }, 5),
+      plateTurret([[1.15, 0.6, 0.62, 0.55], [0.95, 0.8, 0.66], [-1.1, 0.85, 0.66], [-1.3, 0.8, 0.6, 0.45]], { color: GELB, ...C }, 0.38), // welded plate: flat roof, sides sloping in
       P.cyl(0.3, 0.32, 0.25, { y: 0.74, z: -0.95, color: GELB, ...C }, 14),                                  // the cupola at the back
       ...pair((s) => skirts(s * 1.08, 0.33, -1.5, 0.75, 0.66, 3, GELB)).flat(),                               // turret skirts
       P.box(2.1, 0.66, 0.03, { y: 0.33, z: -1.55, color: GELB, ...C }),
       P.box(0.75, 0.5, 0.25, { y: 0.35, z: 1.25, color: GELB, ...C }),                                        // mantlet
     ]), 0.9, 0.0, 0.3),
-    gun: merge([
-      P.cyl(0.05, 0.06, 3.2, { z: 1.6, rx: Math.PI / 2, color: GELB }, 12),
-      P.box(0.22, 0.13, 0.28, { z: 3.25, color: STEEL }),                                                     // double-baffle brake
+    gun: merge([ // the 7.5 cm L/48, sized so the tank is 7.02 m over all
+      P.cyl(0.05, 0.06, 2.1, { z: 1.05, rx: Math.PI / 2, color: GELB }, 12),
+      P.box(0.22, 0.13, 0.28, { z: 2.15, color: STEEL }),                                                     // double-baffle brake
     ]),
   };
-}), mats, { turretAt: [0, 1.62, 0.15], gunAt: [0, 0.35, 1.3], muzzle: 3.4 });
+}), mats, { turretAt: [0, 1.62, 0.15], gunAt: [0, 0.35, 1.3], muzzle: 2.3 });
 
 // ---------------------------------------------------------------- StuG III G
 
@@ -260,14 +260,57 @@ export const buildFjStuG = (mats) => rig(once('stug', () => {
     ]), 1.25, 0.3),
     // the gun mount: the cast "Saukopf" mantlet
     turret: grime(merge([castTurret([[0.55, 0.12, 0.28], [0.3, 0.3, 0.36], [0.0, 0.34, 0.38]], { color: GELB, ...C }, 2.4)]), 0.9, 0.0, 0.3),
-    gun: merge([
-      P.cyl(0.05, 0.06, 3.2, { z: 1.6, rx: Math.PI / 2, color: GELB }, 12),
-      P.box(0.22, 0.13, 0.28, { z: 3.25, color: STEEL }),
+    gun: merge([ // the 7.5 cm StuK 40 L/48: 6.77 m over all
+      P.cyl(0.05, 0.06, 2.0, { z: 1.0, rx: Math.PI / 2, color: GELB }, 12),
+      P.box(0.22, 0.13, 0.28, { z: 2.05, color: STEEL }),
     ]),
   };
-}), mats, { turretAt: [0, 1.38, 1.6], gunAt: [0, 0.14, 0.3], muzzle: 3.4, arc: 0.2 });
+}), mats, { turretAt: [0, 1.38, 1.6], gunAt: [0, 0.14, 0.3], muzzle: 2.2, arc: 0.2 });
 
 // ---------------------------------------------------------------- the half-tracks
+
+/** The MG 34 on its pintle behind the Sd.Kfz. 251's shield: the shield angled back with its wings and sight notch,
+ * the receiver, the perforated barrel jacket and its muzzle, the stock, the drum magazine. Muzzle toward +z. */
+function mg34Shield(dark) {
+  return [
+    P.box(0.62, 0.42, 0.035, { y: 0.24, z: 0.24, rx: -0.15, color: dark }),                                   // the shield…
+    ...pair((s) => P.box(0.2, 0.36, 0.03, { x: s * 0.38, y: 0.23, z: 0.18, ry: s * 0.6, rx: -0.15, color: dark })), // …its wings
+    P.box(0.1, 0.08, 0.04, { y: 0.47, z: 0.25, color: 0x141414 }),                                             // the sight notch
+    P.cyl(0.03, 0.035, 0.42, { y: -0.12, color: STEEL }, 8),                                                   // the pintle
+    P.box(0.07, 0.1, 0.34, { y: 0.12, z: -0.02, color: STEEL }),                                               // the receiver
+    P.box(0.05, 0.09, 0.24, { y: 0.1, z: -0.3, rx: 0.15, color: 0x3a3226 }),                                   // the stock
+    P.cyl(0.075, 0.075, 0.08, { x: -0.08, y: 0.1, z: 0.02, rz: Math.PI / 2, color: STEEL }, 12),            // the drum magazine
+  ];
+}
+/** The Sd.Kfz. 25x's fittings: track guards with their stowage bins, the tools along the sides, headlights and the
+ * Notek, vision ports, the double rear doors with handles and the jerrycans, the bonnet's side louvres, tow hooks, the
+ * aerial (short: tall masts shrink the sprite). */
+function sdkfzDetail({ color, dark, length, width, wheelZ, trackZ, trackLen }) {
+  const hw = width / 2, tail = -length / 2, z0 = trackZ - trackLen / 2, z1 = trackZ + trackLen / 2;
+  return [
+    ...pair((s) => P.box(0.36, 0.035, trackLen + 0.3, { x: s * (hw - 0.1), y: 0.98, z: trackZ, color, ...C })),                       // track guards
+    ...pair((s) => P.box(0.3, 0.3, 0.9, { x: s * (hw - 0.1), y: 1.15, z: z0 + 0.55, color, ...C })),                                  // stowage bins on them
+    ...pair((s) => P.box(0.3, 0.3, 0.02, { x: s * (hw - 0.1), y: 1.3, z: z0 + 0.1, color: dark })),
+    // the tools on the upper sides: a shovel, a pick, a crowbar
+    ...pair((s) => [
+      P.box(0.03, 0.04, 1.0, { x: s * (hw - 0.08), y: 1.45, z: trackZ + 0.2, color: 0x6a5a40 }), P.box(0.03, 0.2, 0.25, { x: s * (hw - 0.08), y: 1.45, z: trackZ + 0.8, color: STEEL }),
+      P.box(0.03, 0.04, 0.9, { x: s * (hw - 0.1), y: 1.3, z: trackZ - 0.6, color: 0x6a5a40 }), P.box(0.03, 0.06, 0.4, { x: s * (hw - 0.1), y: 1.3, z: trackZ - 0.2, rx: Math.PI / 2, color: STEEL }),
+      P.box(0.025, 0.025, 1.3, { x: s * (hw - 0.12), y: 1.6, z: trackZ - 0.3, color: STEEL }),
+    ]).flat(),
+    ...pair((s) => [0.15, -0.9].map((dz) => P.box(0.02, 0.05, 0.18, { x: s * (hw - 0.05), y: 1.5, z: trackZ + dz + 0.6, color: 0x141414 }))).flat(), // vision ports
+    // the front: headlights on the mudguards, the Notek blackout light, tow hooks
+    ...pair((s) => [P.cyl(0.08, 0.08, 0.12, { x: s * (hw - 0.17), y: 1.1, z: wheelZ + 0.45, rx: Math.PI / 2, color: dark }, 10),
+      P.cyl(0.065, 0.065, 0.02, { x: s * (hw - 0.17), y: 1.1, z: wheelZ + 0.52, rx: Math.PI / 2, color: 0x9a9a88 }, 10)]).flat(),
+    P.cyl(0.05, 0.05, 0.08, { x: -0.3, y: 1.2, z: length / 2 - 0.05, rx: Math.PI / 2, color: 0x1a1d1c }, 8),
+    ...pair((s) => P.box(0.06, 0.08, 0.16, { x: s * 0.35, y: 0.7, z: length / 2 + 0.05, color: STEEL })),
+    ...pair((s) => [1.05, 1.13, 1.21].map((y) => P.box(0.02, 0.025, 0.45, { x: s * 0.56, y, z: 1.0, color: dark }))).flat(),      // the bonnet's side louvres
+    // the back: the double doors, their handles, the jerrycans on their rack
+    ...pair((s) => P.box(0.38, 0.85, 0.025, { x: s * 0.2, y: 1.2, z: tail - 0.01, color: dark })),
+    ...pair((s) => P.box(0.03, 0.12, 0.04, { x: s * 0.06, y: 1.25, z: tail - 0.04, color: STEEL })),
+    ...pair((s) => P.box(0.18, 0.34, 0.12, { x: s * (hw - 0.35), y: 0.88, z: tail - 0.07, color: 0x3c4030 })),
+    P.cyl(0.012, 0.016, 0.9, { x: -(hw - 0.3), y: 2.1, z: tail + 0.4, color: STEEL }, 5),                                           // the aerial (short: a tall one shrinks the sprite)
+  ];
+}
 
 export function halfTrack({ color, dark, length, width, wheelZ, trackZ, trackLen, faceted, mg }) {
   const gear = runningGear({ halfWidth: width / 2 - 0.25, length: trackLen, wheels: faceted ? 6 : 4, wheelR: faceted ? 0.3 : 0.25, sprocket: 1, rollers: 0, trackWidth: 0.3, wheelColor: dark });
@@ -294,6 +337,7 @@ export function halfTrack({ color, dark, length, width, wheelZ, trackZ, trackLen
       ...pair((s) => P.box(0.36, 0.04, 0.4, { x: s * (hw - 0.17), y: 0.88, z: wheelZ + 0.72, rx: 0.5, color, ...C })),
       ...pair((s) => P.box(0.18, 0.06, 1.0, { x: s * (hw - 0.3), y: 0.92, z: wheelZ - 0.6, rz: s * 0.4, color: dark })), // the mudguard stays to the hull
       P.box((hw - 0.17) * 2, 0.08, 0.1, { y: 0.46, z: wheelZ, color: STEEL }),                                       // front axle
+      ...sdkfzDetail({ color, dark, length, width, wheelZ, trackZ, trackLen }),
     ])
     : merge([
       P.box(width, 0.15, length * 0.55, { y: 0.9, z: tail + length * 0.275, color, ...C }),                         // troop floor
@@ -338,7 +382,7 @@ export function halfTrack({ color, dark, length, width, wheelZ, trackZ, trackLen
       ...pair((s) => P.cyl(0.46, 0.46, 0.26, { x: s * (hw - 0.17), y: 0.46, z: wheelZ, rz: Math.PI / 2, color: RUBBER, surf: 'rubber' }, 16)),
       ...pair((s) => P.cyl(0.24, 0.24, 0.28, { x: s * (hw - 0.17), y: 0.46, z: wheelZ, rz: Math.PI / 2, color: dark }, 12))]), 1.0, 0.3),
     turret: merge(mg === 'shield'
-      ? [P.box(0.55, 0.4, 0.04, { y: 0.15, z: 0.2, color: dark }), P.box(0.07, 0.1, 0.4, { y: 0.1, color: STEEL })]   // MG 34 behind its shield
+      ? mg34Shield(dark)                                                                                           // MG 34 behind its shield
       : [P.cyl(0.6, 0.6, 0.06, { y: 0.0, color: STEEL }, 16), P.box(0.12, 0.14, 0.45, { y: 0.15, color: STEEL })]),   // the ring mount, the .50 cal
     gun: merge([P.cyl(0.022, 0.022, mg === 'shield' ? 0.6 : 1.0, { z: 0.4, rx: Math.PI / 2, color: STEEL }, 6)]),
   };
@@ -356,7 +400,7 @@ import { vehicle, wheeled } from './support.js';
 import { truckUnit } from './truck.js';
 
 /** A canvas-topped lorry (the Red Army's Lend-Lease Studebaker US6, the Opel Blitz) with a pintle MG on the cab. */
-const lorry = (o) => vehicle(() => {
+export const lorry = (o) => vehicle(() => {
   const t = truckUnit(o);
   const L = t.layout;
   return {
