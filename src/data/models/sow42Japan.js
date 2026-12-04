@@ -13,6 +13,9 @@ import { buildJpChiNu, buildJpHoI, buildJpHoHa, buildJpHaTo, buildJpType88 } fro
 import { buildJpChiHa, buildJpHaGo, buildJpHoNi, buildJpType91, buildJpType98, buildJpIsuzu, buildJpRocket } from './pacific45.js';
 import * as SL from './sow42TanksSL.js';
 import * as G from './sow42GunsSL.js';
+import * as NSL from './sow42NewSL.js';
+import * as NSL2 from './sow42NewSL2.js';
+import * as NSL3 from './sow42NewSL3.js';
 import { buildJpZero, buildJpVal, buildJpKi84, buildJpSaiun, buildJpJill, buildJpKi57, buildUsC47 } from './ww2Aircraft.js';
 import { buildJpKi48, buildJpG4M } from './bombers.js';
 import { buildKagero, buildKaibokan, buildTakao, buildYamato, buildB1, buildShokaku, buildGyoraitei, buildAgano, buildTaiyo } from './ships1945.js';
@@ -61,6 +64,42 @@ export const REG = {
   'Type 4 20 cm rocket': G.buildSlT4Rocket20,
   'Type 10 rocket on Isuzu': G.buildSlType10Isuzu,
   'Type 4 40 cm rocket': SL.buildSlRocket40,
+  'Type 4 30 cm rocket': NSL.buildSlT4Rocket30,
+  'Type 4 rocket half-track': NSL.buildSlRocketHalfTrack,
+  'Type 5 rocket tank': NSL.buildSlRocketTank,
+  // amphibious tanks
+  'Type 2 Ka-Mi': NSL.buildSlKaMi,
+  'Type 3 Ka-Chi': NSL.buildSlKaChi,
+  'Type 5 To-Ku': NSL.buildSlToKu,
+  // flying bombs and ballistic rockets
+  'Type 4 flying bomb': NSL.buildSlFlyingBomb4,
+  'Type 5 flying bomb': NSL.buildSlFlyingBomb5,
+  'Type 6 flying bomb': NSL.buildSlFlyingBomb6,
+  'Type 5 rocket': NSL.buildSlRocket5,
+  'Type 6 rocket': NSL.buildSlRocket6,
+  'Type 7 rocket': NSL.buildSlRocket7,
+  'Flying bomb in flight': NSL.buildSlFlyingBombFlight,
+  'Ballistic rocket in flight': NSL.buildSlRocketFlight,
+  // jet fighters, rocket interceptors, vertical interceptors
+  'Kikka': NSL2.buildSlKikka,
+  'Ki-201 Karyu': NSL2.buildSlKaryu,
+  'Kikka-Kai (planned)': NSL2.buildSlKikkaKai,
+  'J8M Shusui': NSL2.buildSlShusui,
+  'Ki-200': NSL2.buildSlKi200,
+  'J8M2 Shusui': NSL2.buildSlShusui2,
+  'Shinryu vertical interceptor (planned)': NSL2.buildSlShinryu1,
+  'Shinryu II vertical interceptor (planned)': NSL2.buildSlShinryu2,
+  'Shinryu III vertical interceptor (planned)': NSL2.buildSlShinryu3,
+  'Shinryu in flight': NSL2.buildSlShinryuFlight,
+  'Type 90 24 cm railway gun': NSL3.buildSlRailgun90,
+  'Type 3 28 cm railway gun (planned)': NSL3.buildSlRailgun3,
+  'Type 5 41 cm railway gun (planned)': NSL3.buildSlRailgun5,
+  'I-Go-1-B': NSL3.buildSlIGo1B,
+  'I-Go-1-A': NSL3.buildSlIGo1A,
+  'Ke-Go guided bomb': NSL3.buildSlKeGo,
+  'Ni-Go bomb (planned)': NSL3.buildSlNiGo,
+  'F-Go bomb (planned)': NSL3.buildSlFGo,
+  'Ni-Go II (planned)': NSL3.buildSlNiGo2,
   // anti-tank guns
   'Type 94 37 mm': G.buildSlT94At,
   'Type 1 47 mm': G.buildSlT1At,

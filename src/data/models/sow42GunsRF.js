@@ -503,19 +503,19 @@ export const buildRf52K = vehicle(() => {
 // ---------------------------------------------------------------- 100 mm KS-19: the heavy GM-2 platform, the wrap-round shield, rammer and fuze setter, the pepperbox brake
 
 export const buildRfKS19 = vehicle(() => {
-  const fy = 0.7, ped = [0.72, 0.55, 0.45], base = fy + 0.14 + ped[2] + 0.03, p = 0.8, ty = 1.0, tz = -0.2;
+  const fy = 0.7, ped = [0.72, 0.55, 0.45], base = fy + 0.14 + ped[2] + 0.03, p = 0.5, ty = 1.0, tz = -0.2;
   return {
     hull: grime(merge([
-      ...aaPlatform({ len: 5.4, w: 1.35, fy, wr: 0.6, ww: 0.34, wz: [-2.05, 2.05], track: 2.05, out: 2.9, legs: 3.15, ped, pad: 0.34, k: 1.2 }),
+      ...aaPlatform({ len: 5.8, w: 1.45, fy, wr: 0.6, ww: 0.34, wz: [-2.15, 2.15], track: 2.15, out: 3.5, legs: 3.6, ped, pad: 0.4, k: 1.35 }),
       // the power drive's generator box and the director's cable reel on the deck
       P.box(0.5, 0.4, 0.7, { x: 0, y: fy + 0.34, z: -1.3, color: DARK }), P.cyl(0.22, 0.22, 0.3, { y: fy + 0.38, z: 1.3, rz: X, color: DARK }, 14),
     ]), 1.0, 0.25),
     turret: { geo: grime(merge([
       P.cyl(0.85, 0.85, 0.1, { y: 0.05, ...B }, 22),
       ...pair((s) => stationHull2(s * 0.33, [[0.6, 0.08, 0.4], [0.05, 0.08, ty + 0.18], [-0.35, 0.08, ty + 0.12], [-0.85, 0.08, 0.35]])).flat(),
-      // the wrap-round shield: front plate with the barrel's slot, wings round to the seats
-      plate([[-1.0, 0], [1.0, 0], [1.0, 0.95], [0.75, 1.05], [0.22, 1.05], [0.22, 0.6], [-0.22, 0.6], [-0.22, 1.05], [-0.75, 1.05], [-1.0, 0.95]], 0.035, { ...B, y: 0.1, z: 0.85, rx: -0.3 }),
-      ...wings(1.0, [[0, 0], [1.1, 0], [1.1, 0.7], [0, 0.95]], 1.3, 0.035, 0.1, 0.85),
+      // the tall wrap-round shield: a wide flat-topped front plate, its lower corners cut away, the barrel's slot; tall wings round to the seats
+      plate([[-0.9, 0], [0.9, 0], [1.35, 0.5], [1.35, 1.85], [0.3, 1.85], [0.3, 0.8], [-0.3, 0.8], [-0.3, 1.85], [-1.35, 1.85], [-1.35, 0.5]], 0.035, { ...B, y: 0.1, z: 0.85, rx: -0.1 }),
+      ...wings(1.35, [[0, 0.5], [1.35, 0.5], [1.35, 1.45], [0, 1.85]], 1.25, 0.035, 0.1, 0.85),
       ...pair((s) => bar([s * 0.36, 0.12, 0.4], [s * 0.75, 0.65, 0.82], 0.06, 0.06, S)).flat(),
       // the balancing cylinders, three seats, the handwheels, the director's receivers, the power-drive housings
       ...pair((s) => rod([s * 0.46, 0.12, 0.5], [s * 0.46, ty + 0.35, 0.55], 0.09, B, 12)).flat(),
@@ -529,13 +529,17 @@ export const buildRfKS19 = vehicle(() => {
       // the long cradle, the recuperator over and the recoil brake under the barrel, the breech
       P.box(0.4, 0.34, 2.6, { y: -0.03, z: 0.7, ...B }), tube(-0.4, 2.4, 0.09, 0.09, { y: 0.24, ...B }, 12), tube(-0.4, 2.2, 0.085, 0.085, { y: -0.26, ...B }, 12),
       P.box(0.4, 0.4, 0.55, { z: -0.7, color: STEEL }),
-      // the loading tray with the rammer behind the breech, the fuze setter housing on its right
-      P.box(0.3, 0.1, 1.0, { y: -0.16, z: -1.35, color: STEEL }), ...pair((s) => P.box(0.04, 0.16, 1.0, { x: s * 0.16, y: -0.08, z: -1.35, color: STEEL })).flat(),
-      P.box(0.22, 0.2, 0.7, { x: 0.33, y: -0.02, z: -1.2, ...B }), P.box(0.44, 0.3, 1.5, { y: 0.36, z: -0.55, ...B }), P.box(0.3, 0.08, 1.3, { y: 0.55, z: -0.55, color: DARK }),   // the rammer housing over the breech P.box(0.28, 0.3, 0.4, { x: 0.38, y: 0.08, z: -0.55, ...B }), P.cyl(0.06, 0.06, 0.06, { x: 0.38, y: 0.26, z: -0.55, color: STEEL }, 10),
-      tube(-0.5, 5.35, 0.14, 0.09), P.cyl(0.1, 0.1, 0.1, { z: 4.82, rx: X, color: STEEL }, 12),
-      ...pepperbox(5.15, 0.17, 0.65, 4, 8),
+      // the loading tray with the rammer behind the breech, the rammer housing over the breech
+      P.box(0.42, 0.1, 1.0, { y: -0.16, z: -1.35, color: STEEL }), ...pair((s) => P.box(0.04, 0.22, 1.0, { x: s * 0.22, y: -0.06, z: -1.35, color: STEEL })).flat(),
+      P.box(0.44, 0.3, 1.5, { y: 0.36, z: -0.55, ...B }), P.box(0.3, 0.08, 1.3, { y: 0.55, z: -0.55, color: DARK }),
+      // the fuze setter on the right of the breech: its housing, the drum the rounds lie in, the crank
+      P.box(0.4, 0.5, 0.7, { x: 0.4, y: 0.02, z: -0.95, ...B }), P.cyl(0.17, 0.17, 0.62, { x: 0.42, y: 0.36, z: -0.95, rx: X, color: DARK }, 14),
+      P.box(0.3, 0.05, 0.7, { x: 0.42, y: 0.52, z: -1.05, color: STEEL }), ...handwheel(0.62, 0.1, -0.85, 0.1),
+      // the long L/56 barrel and the big multi-port brake
+      tube(-0.5, 6.05, 0.15, 0.095), P.cyl(0.11, 0.11, 0.1, { z: 5.42, rx: X, color: STEEL }, 12),
+      ...pepperbox(5.95, 0.27, 1.1, 5, 8),
     ], p), at: [0, ty, tz], pitch: 0 },
-    muzzle: muzzleAt(p, 5.35),
+    muzzle: muzzleAt(p, 6.37),
     recoil: 0.4,
   };
 });

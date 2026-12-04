@@ -934,7 +934,6 @@ export const buildSowAxWespe = (mats) => rig(once('ax_wespe', () => {
 
 export const buildSowAxHummel = (mats) => rig(once('ax_hummel', () => {
   const ch = pz4Chassis(), deck = 1.72;
-  const box = [[-1.38, 0.35], [1.38, 0.35], [1.38, -2.95], [-1.38, -2.95]];
   return {
     gear: ch.gear, wheel: ch.wheel,
     hull: grime(merge([
@@ -947,8 +946,11 @@ export const buildSowAxHummel = (mats) => rig(once('ax_hummel', () => {
       // the engine in the middle: the grilles, the exhausts out of the sides
       ...pair((s) => grille(s * 0.5, deck, 0.8, 0.7, 0.6, 5)).flat(),
       ...pair((s) => [P.cyl(0.12, 0.12, 0.6, { x: s * 1.32, y: 1.5, z: 0.8, rx: PI / 2, color: STEEL }, 10), P.box(0.15, 0.08, 0.12, { x: s * 1.26, y: 1.5, z: 0.8, color: STEEL })]).flat(),
-      // the high open fighting compartment: tall plates, the front one sloped; the floor; the rear doors
-      ...walls(box, deck, 1.05, 0.1, 0.05),
+      // the open fighting compartment: a low front plate sloped well back, the side plates stepping down in a long slope
+      // toward it from the tall upright rear, the floor; the rear doors
+      (() => { const g = P.box(2.81, 0.6, 0.05, B); g.translate(0, 0.3, 0); g.rotateX(-0.55); return g.translate(0, deck, 0.35); })(),
+      ...pair((s) => sideProfile([[0.37, 0], [0.04, 0.51], [-1.2, 1.2], [-2.95, 1.2], [-2.95, 0]], 0.05, { ...B, x: s * 1.38, y: deck, rz: s * 0.06 }, 0)).flat(),
+      P.box(2.81, 1.2, 0.05, { ...B, y: deck + 0.6, z: -2.95 }),
       P.box(2.7, 0.03, 3.2, { y: deck + 0.02, z: -1.3, color: DARK }),
       P.box(1.0, 0.5, 0.04, { y: deck + 0.35, z: -2.98, color: DARK }),
       ...[0, 1, 2, 3].map((k) => P.box(0.36, 0.42, 0.5, { x: 1.0, y: deck + 0.21, z: -0.5 - k * 0.55, color: 0x4a4c38 })),
@@ -958,7 +960,7 @@ export const buildSowAxHummel = (mats) => rig(once('ax_hummel', () => {
       P.cyl(0.16, 0.16, 0.75, { x: -0.38, y: 0.92, z: -3.1, rz: PI / 2, color: STEEL }, 12), ...pair((s) => towEye(s * 0.72, 0.72, -2.95, -1)).flat(),
       ...bosch(-0.95, 1.15, 2.4), ...notek(0.95, 1.15, 2.5),
       ...tools(-1.4, 1.15, 1.5, ['shovel', 'axe']), ...jack(1.05, 1.15, 2.6),
-      ...aerial(-1.25, deck + 1.0, -0.2, 0.7),
+      ...aerial(-1.25, deck + 1.0, -1.4, 0.7),
     ]), 1.25, 0.3),
     turret: grime(merge([
       P.cyl(0.45, 0.5, 0.35, { y: 0.17, color: DARK }, 14), P.box(0.75, 0.42, 0.75, { y: 0.45, z: 0.05, color: DARK }),

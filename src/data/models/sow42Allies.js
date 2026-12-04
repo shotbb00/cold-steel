@@ -39,6 +39,12 @@ import {
 import {
   buildFa2pdr, buildFa6pdr, buildFa17pdr, buildFaBofors, buildFa37AA, buildFa90mm, buildFa120mm, buildFa25pdr, buildFa105, buildFaLongTom, buildFaLandMattress,
 } from './sow42GunsFA.js';
+import {
+  buildFaT66, buildFaT66E2, buildFaT27, buildFaLvtA1, buildFaLvtA4, buildFaShermanDD, buildFaJB1, buildFaJB2, buildFaJB10,
+  buildFaHermesA1, buildFaCorporalE, buildFaHermesC, buildFaFlyingBombAir, buildFaRocketAir,
+} from './sow42NewFA.js';
+import { buildFaMeteor, buildFaP80, buildFaVampire, buildFaMX324, buildFaXP79, buildFaRocketRam, buildFaLark, buildFaLark2, buildFaSkyhook, buildFaLarkFlight } from './sow42NewFA2.js';
+import { buildFaBL12Rail, buildFaBL18Rail, buildFaM1920Rail, buildFaGB1, buildFaAzon, buildFaBat, buildFaLittleBoy, buildFaFatMan, buildFaMkIII } from './sow42NewFA3.js';
 export const REG = {
   // motorized
   'Bedford QL': lorry({ length: 6.0, width: 2.39, color: OD, dark: OD_DK, camo: 1, bonnet: 'square', body: 'cargo', r: 0.48, axles: [4.6, 1.2] }),
@@ -73,6 +79,43 @@ export const REG = {
   'Land Mattress': buildFaLandMattress,
   'T34 Calliope': buildFaCalliope,
   'T40 Whizbang': buildFaWhizbang,
+  'T66 launcher': buildFaT66,
+  'T66E2 launcher': buildFaT66E2,
+  'T27 Xylophone': buildFaT27,
+  // amphibious tanks
+  'LVT(A)-1': buildFaLvtA1,
+  'LVT(A)-4': buildFaLvtA4,
+  'M4 Sherman DD': buildFaShermanDD,
+  // flying bombs and ballistic rockets (on their launchers, and in flight)
+  'JB-1 Bat': buildFaJB1,
+  'JB-2 Loon': buildFaJB2,
+  'JB-10': buildFaJB10,
+  'Hermes A-1': buildFaHermesA1,
+  'Corporal E': buildFaCorporalE,
+  'Hermes C': buildFaHermesC,
+  'Flying bomb in flight': buildFaFlyingBombAir,
+  'Ballistic rocket in flight': buildFaRocketAir,
+  // jet fighters, rocket interceptors, vertical-launch interceptors (sow42NewFA2.js)
+  'Gloster Meteor F.1': buildFaMeteor,
+  'P-80A Shooting Star': buildFaP80,
+  'Vampire F.1': buildFaVampire,
+  'MX-324': buildFaMX324,
+  'XP-79': buildFaXP79,
+  'Rocket Ram (planned)': buildFaRocketRam,
+  'Lark manned interceptor (planned)': buildFaLark,
+  'Lark II interceptor (planned)': buildFaLark2,
+  'Skyhook interceptor (planned)': buildFaSkyhook,
+  'Lark in flight': buildFaLarkFlight,
+  // railway guns and glide bombs (sow42NewFA3.js)
+  'BL 12-inch railway howitzer': buildFaBL12Rail,
+  'BL 18-inch railway howitzer': buildFaBL18Rail,
+  '14-inch M1920 railway gun': buildFaM1920Rail,
+  'GB-1 glide bomb': buildFaGB1,
+  'Azon VB-1': buildFaAzon,
+  'Bat glide bomb': buildFaBat,
+  'Little Boy': buildFaLittleBoy,
+  'Fat Man': buildFaFatMan,
+  'Mk III': buildFaMkIII,
   // artillery and guns
   'Ordnance QF 25-pounder': buildFa25pdr,
   'M2A1 105 mm': buildFa105,

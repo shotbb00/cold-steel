@@ -31,6 +31,9 @@ const KV = { len: 6.75, w: 3.32, h: 1.75, style: 'boxy', gear: { kind: 'torsion'
 
 import * as RF from './sow42TanksRF.js';
 import * as GRF from './sow42GunsRF.js';
+import * as NRF from './sow42NewRF.js';
+import * as NRF2 from './sow42NewRF2.js';
+import * as NRF3 from './sow42NewRF3.js';
 export const REG = {
   // motorized
   'GAZ-AA': lorry({ length: 5.3, width: 2.03, color: SOV, dark: SOV_DK, camo: 1, bonnet: 'round', body: 'cargo', r: 0.4, axles: [4.0, 1.0] }),
@@ -138,4 +141,40 @@ export const REG = {
   'Kirov (flagship)': capital({ len: 191.4, beam: 17.7, fb: 7, draft: 6.2, bow: 'straight', main: { w: 9, h: 3.6, d: 10, barrels: 3, len: 10, cal: 0.18 }, fore: [62, 48], aft: [-56], bridgeZ: 32, funnelZ: 8, funnelR: 3.0, funnels: 2, sec: [], flak: [14, -26] }),
   'Marat (flagship)': capital({ len: 184.5, beam: 26.9, fb: 6, draft: 9.3, sheer: 1.2, bow: 'straight', plane: false, funnels: 2, main: { w: 10, h: 4, d: 11, barrels: 3, len: 14, cal: 0.32 }, fore: [66], aft: [-30, -66], bridgeZ: 50, funnelZ: 28, funnelR: 3.2, sec: [40, 10, -48], flak: [16, -10] }),
   'Oktyabrskaya Revolutsiya (flagship)': capital({ len: 184.5, beam: 26.9, fb: 6, draft: 9.3, sheer: 1.2, bow: 'straight', plane: false, funnels: 2, main: { w: 10, h: 4, d: 11, barrels: 3, len: 14, cal: 0.32 }, fore: [66, 10], aft: [-30, -66], bridgeZ: 50, funnelZ: 28, funnelR: 3.2, sec: [40, -48], flak: [36, 18, -10, -50] }),
+  // later additions (sow42NewRF.js): launch frames, amphibious tanks, flying bombs, ballistic rockets
+  'M-30 launch frame': NRF.buildRfM30Frame,
+  'M-31 launch frame': NRF.buildRfM31Frame,
+  'M-31 double frame': NRF.buildRfM31Double,
+  'T-37A': NRF.buildRfT37A,
+  'T-38': NRF.buildRfT38,
+  'T-40': NRF.buildRfT40,
+  '10Kh': NRF.buildRf10Kh,
+  '14Kh': NRF.buildRf14Kh,
+  '16Kh': NRF.buildRf16Kh,
+  'R-1': NRF.buildRfR1,
+  'R-2': NRF.buildRfR2,
+  'R-3': NRF.buildRfR3,
+  'Flying bomb in flight': NRF.buildRfFlyingBombFlight,
+  'Ballistic rocket in flight': NRF.buildRfRocketFlight,
+  // jets, rocket interceptors, vertical interceptors (sow42NewRF2.js)
+  'MiG-9': NRF2.buildRfMiG9,
+  'Yak-15': NRF2.buildRfYak15,
+  'Su-9': NRF2.buildRfSu9,
+  'BI-1': NRF2.buildRfBI1,
+  'BI-2': NRF2.buildRfBI2,
+  'I-270': NRF2.buildRfI270,
+  'RP-1 vertical interceptor (planned)': NRF2.buildRfRP1,
+  'RP-1 in flight': NRF2.buildRfRP1Flight,
+  'RP-2 vertical interceptor (planned)': NRF2.buildRfRP2,
+  'RP-3 vertical interceptor (planned)': NRF2.buildRfRP3,
+  // railway guns, glide bombs (sow42NewRF3.js)
+  'TM-1-180': NRF3.buildRfTM1_180,
+  'TM-1-14': NRF3.buildRfTM1_14,
+  'TM-3-12': NRF3.buildRfTM3_12,
+  'PSN-2 glide bomb': NRF3.buildRfPSN2,
+  'PSN-1 glide bomb': NRF3.buildRfPSN1,
+  'UPAB glide bomb (planned)': NRF3.buildRfUPAB,
+  'RDS-1 (planned)': NRF3.buildRfRDS1,
+  'RDS-2 (planned)': NRF3.buildRfRDS2,
+  'RDS-3 (planned)': NRF3.buildRfRDS3,
 };
