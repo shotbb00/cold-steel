@@ -34,6 +34,7 @@ import * as GRF from './sow42GunsRF.js';
 import * as NRF from './sow42NewRF.js';
 import * as NRF2 from './sow42NewRF2.js';
 import * as NRF3 from './sow42NewRF3.js';
+import * as RRF from './sow42RadarRF.js';
 export const REG = {
   // motorized
   'GAZ-AA': lorry({ length: 5.3, width: 2.03, color: SOV, dark: SOV_DK, camo: 1, bonnet: 'round', body: 'cargo', r: 0.4, axles: [4.0, 1.0] }),
@@ -78,10 +79,17 @@ export const REG = {
   // air defence
   'DShK on GAZ-AA': GRF.buildRfDShKGaz,
   '61-K 37 mm': GRF.buildRf61K,
+  'DShK AA mount': GRF.buildRfDShKMount,
+  '72-K 25 mm': GRF.buildRf72K,
+  '61-K on ZiS-5': GRF.buildRf61KZiS5,
   'ZSU-37': RF.buildRfZSU37,
   '76 mm 3-K': GRF.buildRf3K,
   '85 mm 52-K': GRF.buildRf52K,
   '100 mm KS-19': GRF.buildRfKS19,
+  // radars (sow42RadarRF.js)
+  'RUS-1 Rhubarb': RRF.buildRfRUS1,
+  'RUS-2 Redut': RRF.buildRfRUS2,
+  'P-3': RRF.buildRfP3,
   // coastal batteries
   '130 mm B-13 battery': battery({ w: 4.2, h: 2.6, d: 4.6, barrels: 1, len: 7, cal: 0.14 }, 3),
   '180 mm MO-1 turret': battery({ w: 7, h: 3.4, d: 8.4, barrels: 1, len: 10, cal: 0.2 }, 4.5),

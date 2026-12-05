@@ -367,6 +367,49 @@ export const buildSlTaSe = (mats) => rig(once('tase', () => {
   };
 }), mats, { turretAt: [0, 1.36, 0.15], gunAt: [0, 0.72, 0.0], muzzle: 1.4 });
 
+// ---------------------------------------------------------------- Ta-Ha (1945): the Chi-Ha's hull, the turret taken off,
+// an open-topped eight-sided shield turret on the ring with twin Type 1 37 mm AA guns raised side by side in it
+
+export const buildSlTaHa = (mats) => rig(once('taha', () => {
+  const g = chiHaGear(), roof = 1.62, e = 0.62, R = 0.98, n = 8;
+  const up = (parts) => merge(parts).rotateX(-e);
+  const wall = Array.from({ length: n }, (_, k) => P.box(2 * R * Math.tan(Math.PI / n) + 0.03, 0.72, 0.04, B({ y: 0.4, z: R, rx: 0.1 })).rotateY(((k + 0.5) / n) * Math.PI * 2));
+  return {
+    gear: g.gear, wheel: g.wheel,
+    hull: grime(merge([
+      ...g.parts, ...chiHaHull(roof),
+      ...mg(-0.45, 1.36, 1.9), P.box(0.5, 0.42, 0.1, B({ x: 0.38, y: 1.36, z: 1.93 })), ...visor(0.38, 1.38, 1.98, 0.3),
+      ...headlight(-0.85, 1.1, 2.1), ...hatchSq(0.42, roof, 1.6, 0.4, 0.35),
+      ...grille(0, 1.5, -1.3, 1.2, 1.1, 8), P.box(0.8, 0.04, 0.5, { y: 1.52, z: -0.55, color: DARK }),
+      ...pair((s) => muffler(s * 1.04, 1.25, -1.45, 1.35, 0.12)).flat(),
+      ...pair((s) => [-0.95, -1.95].map((z) => P.box(0.08, 0.1, 0.08, { x: s * 1.04, y: 1.15, z, color: DARK }))).flat(),
+      ...pair((s) => P.box(0.3, 0.22, 0.6, { x: s * 0.62, y: 1.61, z: -2.0, color: WOOD })).flat(),       // the clip chests on the deck
+      ...tools(-0.6, 1.5, -2.45, ['shovel']), ...aerial(-0.9, roof, 1.5, 0.5),
+    ]), 1.25, 0.3),
+    turret: grime(merge([
+      P.cyl(R - 0.02, R, 0.06, { y: 0.03, color: DARK }, 24), ...wall,                                   // the floor and the eight plates, leaning out a little
+      ...Array.from({ length: n }, (_, k) => { const a = (k / n) * Math.PI * 2; return P.box(0.05, 0.05, 0.05, B({ x: Math.sin(a) * (R + 0.02), y: 0.6, z: Math.cos(a) * (R + 0.02) })); }),
+      P.cyl(0.16, 0.22, 0.42, { y: 0.24, color: DARK }, 12),                                             // the pedestal
+      ...pair((s) => [P.box(0.24, 0.04, 0.22, { x: s * 0.52, y: 0.42, z: -0.35, color: DARK }), P.box(0.05, 0.4, 0.05, { x: s * 0.52, y: 0.22, z: -0.35, color: STEEL })]).flat(), // the layers' seats
+      ...[0, 1, 2].map((k) => P.box(0.22, 0.18, 0.3, { x: -0.55 + k * 0.0, y: 0.13 + k * 0.18, z: 0.45, color: 0x4a4c38 })), // stacked clips
+    ]), 0.9, 0, 0.3),
+    gun: merge([
+      up([P.box(0.6, 0.26, 0.6, { color: DARK }), P.cyl(0.04, 0.04, 0.8, { rz: Math.PI / 2, color: STEEL }, 8)]), // the cradle and trunnions
+      ...pair((s) => up([
+        P.box(0.16, 0.24, 0.75, B({ x: s * 0.24, y: 0.04, z: -0.05 })),                                  // the receiver
+        P.box(0.03, 0.3, 0.08, { x: s * 0.24, y: 0.26, z: -0.2, color: STEEL }),
+        ...[0, 1, 2].map((k) => P.cyl(0.024, 0.024, 0.34, { x: s * 0.24, y: 0.2 + k * 0.05, z: -0.2, rx: Math.PI / 2, color: 0x8a7a48 }, 6)), // the clip on top
+        P.cyl(0.055, 0.055, 0.5, { x: s * 0.24, y: 0.04, z: 0.55, rx: Math.PI / 2, color: STEEL }, 10),  // the recoil spring
+        P.cyl(0.032, 0.036, 1.6, { x: s * 0.24, y: 0.04, z: 1.1, rx: Math.PI / 2, color: STEEL }, 10),    // the 37 mm barrel
+        P.cyl(0.05, 0.036, 0.22, { x: s * 0.24, y: 0.04, z: 1.98, rx: Math.PI / 2, color: STEEL }, 10),   // the flash hider
+      ])).flat(),
+      up([P.box(0.03, 0.3, 0.03, { y: 0.2, z: 0.5, color: STEEL }), P.torus(0.16, 0.01, { y: 0.4, z: 0.5, color: STEEL }, 18),
+        P.box(0.32, 0.015, 0.015, { y: 0.4, z: 0.5, color: STEEL })]),                                     // the ring sight between the guns
+      P.box(0.9, 0.5, 0.04, B({ y: 0.05, z: 0.42, rx: -0.15 })),                                          // the gun shield in the slot
+    ]),
+  };
+}), mats, { turretAt: [0, 1.62, 0.3], gunAt: [0, 0.62, 0.0], muzzle: 2.1 });
+
 // ---------------------------------------------------------------- Type 89 I-Go Otsu (57 mm): 9 small wheels under the girder, the front idler high
 
 export const buildSlIGo = (mats) => rig(once('igo', () => {

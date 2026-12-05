@@ -16,6 +16,7 @@ import * as G from './sow42GunsSL.js';
 import * as NSL from './sow42NewSL.js';
 import * as NSL2 from './sow42NewSL2.js';
 import * as NSL3 from './sow42NewSL3.js';
+import * as RSL from './sow42RadarSL.js';
 import { buildJpZero, buildJpVal, buildJpKi84, buildJpSaiun, buildJpJill, buildJpKi57, buildUsC47 } from './ww2Aircraft.js';
 import { buildJpKi48, buildJpG4M } from './bombers.js';
 import { buildKagero, buildKaibokan, buildTakao, buildYamato, buildB1, buildShokaku, buildGyoraitei, buildAgano, buildTaiyo } from './ships1945.js';
@@ -108,6 +109,13 @@ export const REG = {
   'Type 98 20 mm': G.buildSlT98Aa,
   'Type 96 25 mm': G.buildSlT96Aa,
   'Type 98 Ta-Se': SL.buildSlTaSe,
+  'Type 4 40 mm': G.buildSlT4Aa40,
+  'Type 98 20 mm on Type 94 truck': G.buildSlT98Truck,
+  'Ta-Ha': SL.buildSlTaHa,
+  // radar
+  'Type 11 radar': RSL.buildSlType11Radar,
+  'Tachi-6': RSL.buildSlTachi6,
+  'Tachi-7': RSL.buildSlTachi7,
   'Type 88 75 mm': G.buildSlT88,
   'Type 99 88 mm': G.buildSlT99,
   'Type 3 12 cm': G.buildSlT3_12,

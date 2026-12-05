@@ -5,6 +5,7 @@
 import { P, merge, pair, grime } from '../units/geometry.js';
 import { stationHull, roadWheelGeometry, sideProfile, meshAdder } from './vehicleCommon.js';
 import { rig } from './ww2Armour.js';
+import { flak43Top, rod, plate } from './sow42GunsAxis.js';
 import {
   STEEL, DARK, GLASS, WOOD, C, trackBelt, sprocket, hatch, hatchSq, periscope, headlight, shackle, tools,
   spareLinks, grille, exhaust, mgBall, rail, roll, aerial, jerrycan, eyes,
@@ -553,6 +554,46 @@ export const buildSowAxWirbelwind = (mats) => rig(once('ax_wirbelwind', () => {
     ]),
   };
 }), mats, { turretAt: [-0.06, 1.72, 0.3], gunAt: [0, 0.65, 0.05], muzzle: 1.7 });
+
+// ---------------------------------------------------------------- Flakpanzer IV Möbelwagen: the 3.7 cm Flak 43 on a
+// flat platform over the Panzer IV hull, the four armour plates of its box let down for action: the sides out flat on
+// their stays (a wide working floor), the front plate down over the glacis, the back one over the engine deck
+
+export const buildSowAxMoebelwagen = (mats) => rig(once('ax_moebelwagen', () => {
+  const ch = pz4Chassis(), roof = 1.72, z0 = -0.95, z1 = 1.95, hw = 1.2, side = 1.45, e = 0.6, f = flak43Top(0.06);
+  const zc = (z0 + z1) / 2, L = z1 - z0;
+  const ribs = (x, y, z, w, l, n) => Array.from({ length: n }, (_, k) => P.box(0.05, 0.05, l, { x: x - w / 2 + ((k + 0.5) * w) / n, y, z, ...B }));
+  return {
+    gear: ch.gear, wheel: ch.wheel,
+    hull: grime(merge([
+      ...ch.parts,
+      hullOf([sec(-2.95, 1.12, roof - 0.07, 1.2), sec(-2.75, 1.12, roof, 1.2), sec(2.05, 1.12, roof, 1.2)]),
+      ...pz4Rear(roof),
+      ...visor(-0.5, 1.5, 2.05), ...kugel(0.5, 1.45, 2.05),
+      ...bosch(-0.95, 1.15, 2.4), ...notek(0.95, 1.15, 2.5),
+      ...tools(-1.4, 1.15, 0.9, ['shovel', 'axe']), ...tools(1.32, 1.15, 0.9, ['bar']),
+      // the fighting platform over the hull, its tread plate
+      P.box(hw * 2, 0.06, L, { y: roof + 0.03, z: zc, ...B }), P.box(hw * 2 - 0.2, 0.02, L - 0.2, { y: roof + 0.07, z: zc, color: STEEL }),
+      // the side plates let down flat on their stays, the hinges along the platform's edge, their stiffeners underneath
+      ...pair((s) => [
+        P.box(side, 0.03, L, { x: s * (hw + side / 2), y: roof + 0.03, z: zc, ...B }),
+        ...ribs(s * (hw + side / 2), roof - 0.01, zc, side, L, 3),
+        ...[-0.9, 0, 0.9].map((dz) => rod([s * hw, roof + 0.05, zc + dz - 0.12], [s * hw, roof + 0.05, zc + dz + 0.12], 0.035)),
+        ...[z0 + 0.25, z1 - 0.25].map((z) => rod([s * (hw - 0.05), 1.2, z], [s * (hw + side - 0.1), roof, z], 0.025)),   // the stays from the hull side
+        ...[z0 + 0.2, z1 - 0.2].map((z) => P.box(0.08, 0.05, 0.08, { x: s * (hw + side - 0.08), y: roof + 0.07, z, color: STEEL })), // the latches
+      ]).flat(2),
+      // the front plate down over the glacis, the back plate over the engine deck
+      plate(hw * 2, 1.0, [0, roof, z1], { lean: -2.2 }),
+      P.box(hw * 2, 0.03, 1.4, { y: roof + 0.03, z: z0 - 0.7, ...B }), ...[-0.6, 0.6].map((x) => P.box(0.05, 0.05, 1.4, { x, y: roof - 0.01, z: z0 - 0.7, ...B })),
+      ...[-0.7, 0.7].map((x) => rod([x - 0.12, roof + 0.05, z1], [x + 0.12, roof + 0.05, z1], 0.035)),
+      // ready clips in their racks along the platform's back, the loaders' boxes
+      ...[-0.8, -0.4, 0.4, 0.8].map((x) => P.box(0.32, 0.36, 0.25, { x, y: roof + 0.24, z: z0 + 0.2, color: 0x4a4c38 })),
+      ...cable(-1.22, 1.45, -1.2, 2.0),
+    ]), 1.25, 0.3),
+    turret: grime(merge(f.upper), 0.9, 0.0, 0.3),
+    gun: merge(f.gun).translate(0, -f.py, 0).rotateX(-e),
+  };
+}), mats, { turretAt: [0, 1.79, 0.55], gunAt: [0, 0.84, 0], muzzle: 3.76 });
 
 // ---------------------------------------------------------------- Jagdpanzer IV/70: the low casemate, the long L/70
 

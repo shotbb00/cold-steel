@@ -785,27 +785,35 @@ export const buildFaStuart = (mats) => rig(once('stuart', () => {
 
 // ---------------------------------------------------------------- M24 Chaffee: the torsion-bar hull with the 60°
 // glacis and sloped sides, the low turret with the long thin 75 mm, the cupola left
-export const buildFaChaffee = (mats) => rig(once('chaffee', () => {
-  const tx = 1.18, wr = 0.325, wy = wr + 0.05, roof = 1.72, fl = 1.14;
+/** The Chaffee's chassis (M24, M19): the running gear, the lower hull, the sloped upper hull up to `roof`, the front
+ * fittings, the fenders with their stowage boxes. */
+function chaffeeChassis(roof = 1.72) {
+  const tx = 1.18, wr = 0.325, wy = wr + 0.05, fl = 1.14;
   const wheels = [1.55, 0.78, 0.0, -0.78, -1.55];
   const g = running({ tx, wheels, wr, front: { z: 2.25, y: 0.92, r: 0.31, teeth: 12 }, rear: { z: -2.28, y: 0.62, r: 0.3 },
     rollers: [{ z: 1.15, y: 1.08, r: 0.1 }, { z: 0.0, y: 1.08, r: 0.1 }, { z: -1.15, y: 1.08, r: 0.1 }], width: 0.41, pitch: 0.15, wheelW: 0.34 });
   const up = (z, top, w = 1.4, k = 0.18) => [z, [[0, fl], [w, fl], [w - k, top], [0, top]]];
+  return { gear: g.gear, wheel: g.wheel, fl, parts: [
+    ...g.parts, ...arms(tx, wheels, wy, 1, 0.3),
+    hullOf([[-2.45, [[0, 0.5], [0.88, 0.5], [0.88, fl], [0, fl]]], [2.2, [[0, 0.45], [0.88, 0.45], [0.88, fl], [0, fl]]], [2.45, [[0, 0.62], [0.86, 0.62], [0.86, fl - 0.08], [0, fl - 0.08]]]]),
+    hullOf([up(-2.48, 1.5), up(-2.35, roof), up(1.25, roof), up(2.3, fl + 0.04, 1.38, 0.05)]),
+    // the driver's and bow gunner's hatches with periscopes, the bow MG, the lamps, the hooks
+    ...pair((s) => [...hatch(s * 0.5, roof, 0.9, 0.27), ...periscope(s * 0.5, roof + 0.05, 1.18)]).flat(),
+    ...mgBall(0.5, 1.5, 1.68, 1.05, 0.09),
+    ...pair((s) => headlight(s * 1.0, 1.32, 2.05)).flat(), ...pair((s) => shackle(s * 0.55, 0.7, 2.45)).flat(),
+    ...spareLinks(-0.15, 1.55, 1.55, 3, 0.42, 1.05, 0.16),
+    // the fenders with their stowage boxes and the tools along them
+    ...pair((s) => [B(0.5, 0.03, 4.8, { x: s * 1.2, y: fl + 0.02, z: 0 }), B(0.5, 0.03, 0.4, { x: s * 1.2, y: fl - 0.1, z: 2.55, rx: 0.5 }),
+      B(0.3, 0.32, 0.9, { x: s * 1.3, y: fl + 0.18, z: -1.1 })]).flat(),
+    ...tools(1.0, fl + 0.02, 0.6, ['shovel', 'axe']),
+  ] };
+}
+export const buildFaChaffee = (mats) => rig(once('chaffee', () => {
+  const roof = 1.72, c = chaffeeChassis(roof);
   return {
-    gear: g.gear, wheel: g.wheel,
+    gear: c.gear, wheel: c.wheel,
     hull: grime(merge([
-      ...g.parts, ...arms(tx, wheels, wy, 1, 0.3),
-      hullOf([[-2.45, [[0, 0.5], [0.88, 0.5], [0.88, fl], [0, fl]]], [2.2, [[0, 0.45], [0.88, 0.45], [0.88, fl], [0, fl]]], [2.45, [[0, 0.62], [0.86, 0.62], [0.86, fl - 0.08], [0, fl - 0.08]]]]),
-      hullOf([up(-2.48, 1.5), up(-2.35, roof), up(1.25, roof), up(2.3, fl + 0.04, 1.38, 0.05)]),
-      // the driver's and bow gunner's hatches with periscopes, the bow MG, the lamps, the hooks
-      ...pair((s) => [...hatch(s * 0.5, roof, 0.9, 0.27), ...periscope(s * 0.5, roof + 0.05, 1.18)]).flat(),
-      ...mgBall(0.5, 1.5, 1.68, 1.05, 0.09),
-      ...pair((s) => headlight(s * 1.0, 1.32, 2.05)).flat(), ...pair((s) => shackle(s * 0.55, 0.7, 2.45)).flat(),
-      ...spareLinks(-0.15, 1.55, 1.55, 3, 0.42, 1.05, 0.16),
-      // the fenders with their stowage boxes and the tools along them
-      ...pair((s) => [B(0.5, 0.03, 4.8, { x: s * 1.2, y: fl + 0.02, z: 0 }), B(0.5, 0.03, 0.4, { x: s * 1.2, y: fl - 0.1, z: 2.55, rx: 0.5 }),
-        B(0.3, 0.32, 0.9, { x: s * 1.3, y: fl + 0.18, z: -1.1 })]).flat(),
-      ...tools(1.0, fl + 0.02, 0.6, ['shovel', 'axe']),
+      ...c.parts,
       // the engine deck: two grilles, the access doors; the rear's louvres, exhausts and lights
       ...pair((s) => grille(s * 0.55, roof, -1.6, 0.8, 1.2, 8)).flat(), P.box(1.9, 0.04, 0.6, { y: roof + 0.02, z: -0.55, color: DARK }),
       ...[0.9, 1.05, 1.2, 1.35].map((y) => P.box(1.4, 0.04, 0.05, { y, z: -2.48, color: DARK })),
@@ -829,6 +837,43 @@ export const buildFaChaffee = (mats) => rig(once('chaffee', () => {
     ]),
   };
 }), mats, { turretAt: [0, 1.72, -0.15], gunAt: [0, 0.38, 0.85], muzzle: 3.3 });
+
+// ---------------------------------------------------------------- M19 GMC: the Chaffee's chassis with the engine moved
+// forward into the middle, the open-topped turret at the back with the twin 40 mm Bofors M2 side by side, their
+// four-round clips standing in the feed guides, the gunners' seats either side, the ready racks round the walls
+export const buildFaM19 = (mats) => rig(once('m19', () => {
+  const roof = 1.72, c = chaffeeChassis(roof), n = 8, R = 1.02;
+  const ring = Array.from({ length: n }, (_, k) => { const a = (k / n) * PI * 2 + PI / n; return [Math.sin(a) * R * 1.05, Math.cos(a) * R * 0.95]; });
+  const twin = (x) => [
+    B(0.24, 0.3, 0.95, { x, z: -0.1 }),                                                                       // the breech casing
+    ...[0, 1, 2, 3].map((k) => P.cyl(0.026, 0.026, 0.45, { x, y: 0.2 + k * 0.06, z: -0.2, rx: HP, color: 0x9a7c3a, surf: 'metal' }, 8)), // a clip of four
+    ...pair((s) => P.box(0.025, 0.42, 0.05, { x: x + s * 0.08, y: 0.33, z: -0.2, color: STEEL })).flat(),       // the feed guides
+    P.cyl(0.07, 0.07, 0.5, { x, z: 0.6, rx: HP, color: STEEL }, 10), P.cyl(0.045, 0.04, 2.0, { x, z: 1.35, rx: HP, ...cam() }, 10), // the recoil spring, the barrel
+    P.cyl(0.08, 0.045, 0.3, { x, z: 2.45, rx: HP, color: STEEL }, 10),                                         // the conical flash hider
+  ];
+  return {
+    gear: c.gear, wheel: c.wheel,
+    hull: grime(merge([
+      ...c.parts,
+      // the engine deck in the middle: two grilles, the doors; the rear plate under the turret, the exhausts, lights
+      ...pair((s) => grille(s * 0.55, roof, 0.05, 0.8, 0.9, 6)).flat(), P.box(1.9, 0.04, 0.3, { y: roof + 0.02, z: 0.65, color: DARK }),
+      ...pair((s) => exhaust(s * 0.75, 1.0, -2.45, 0.2, 0.08)).flat(), ...pair((s) => P.box(0.1, 0.08, 0.04, { x: s * 1.1, y: 1.4, z: -2.47, color: RED })).flat(),
+      P.cyl(1.0, 1.0, 0.06, { y: roof + 0.03, z: -1.35, color: STEEL }, 22),                                    // the turret race
+      ...aerial(-1.0, roof, 0.9, 0.85),
+    ]), 1.3, 0.3),
+    turret: grime(merge([
+      P.cyl(0.98, 0.98, 0.05, { y: 0.03, color: DARK }, 20),                                                    // the floor
+      ...walls(ring, 0.72, 0.2, 0.02),                                                                           // the open box, its plates leaning in
+      P.cyl(0.28, 0.34, 0.55, { y: 0.3, z: 0.0, color: DARK }, 12),                                             // the mount's pedestal
+      ...pair((s) => [B(0.08, 0.62, 0.5, { x: s * 0.42, y: 0.55, z: 0.05 }),                                    // the cradle's side frames
+        P.box(0.3, 0.05, 0.28, { x: s * 0.62, y: 0.45, z: -0.35, color: 0x2e2e28 }), P.box(0.06, 0.4, 0.06, { x: s * 0.62, y: 0.22, z: -0.35, color: STEEL }), // the gunners' seats
+        P.box(0.08, 0.12, 0.08, { x: s * 0.6, y: 0.95, z: 0.05, color: STEEL }), P.box(0.08, 0.06, 0.02, { x: s * 0.6, y: 1.0, z: 0.1, rx: -0.6, color: GLASS }), // their reflector sights
+      ]).flat(),
+      ...[-0.6, -0.2, 0.2, 0.6].map((x) => P.box(0.3, 0.32, 0.18, { x, y: 0.2, z: -0.85, color: AMMO })),         // the ready racks of clips round the back
+    ]), 0.9, 0, 0.3),
+    gun: merge([P.cyl(0.04, 0.04, 0.85, { rz: HP, color: STEEL }, 8), ...twin(-0.2), ...twin(0.2)].map((g) => g.rotateX(-0.6))),
+  };
+}), mats, { turretAt: [0, 1.72, -1.35], gunAt: [0, 0.78, 0.1], muzzle: 2.6, recoil: 0.04 });
 
 // ================================================================ the Crusader's chassis (Christie, five big wheels)
 

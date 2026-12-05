@@ -403,33 +403,123 @@ function aaPlatform({ len, w, fy, wr, ww = 0.2, wz, track, out, legs, ped, kind 
 
 // ---------------------------------------------------------------- 61-K 37 mm: the ZU-7 four-wheel carriage, the clip-fed automatic, the flash hider
 
+/** The 61-K's mount above its pedestal: the turntable, the cheeks up to the trunnions at ty, the shield, the layers'
+ * seats and handwheels, the sight post. clip: rounds in the clip (the 72-K's took seven). */
+const k61Upper = (ty) => [
+  P.cyl(0.55, 0.55, 0.06, { y: 0.03, ...B }, 20),
+  ...pair((s) => stationHull2(s * 0.2, [[0.35, 0.05, 0.3], [0.0, 0.05, ty + 0.12], [-0.4, 0.05, 0.35]])).flat(),
+  // the shield on the mount: the front plate with the slot for the barrel, the side wings folded back
+  plate([[-0.62, 0], [0.62, 0], [0.62, 0.62], [0.12, 0.62], [0.12, 0.4], [-0.12, 0.4], [-0.12, 0.62], [-0.62, 0.62]], 0.025, { ...B, y: 0.1, z: 0.58, rx: -0.08 }),
+  ...wings(0.62, [[0, 0], [0.42, 0], [0.42, 0.5], [0, 0.62]], 0.9, 0.025, 0.1, 0.58),
+  // the layers' seats left and right with their handwheels, the sight post on the left
+  ...seat(-0.55, 0.55, -0.35, 0.3), ...seat(0.55, 0.55, -0.35, 0.3),
+  ...handwheel(-0.33, 0.52, -0.05, 0.11), ...handwheel(0.33, 0.48, -0.05, 0.11),
+  P.box(0.05, 0.5, 0.05, { x: -0.42, y: 0.55, z: 0.15, color: STEEL }), P.box(0.18, 0.12, 0.25, { x: -0.42, y: 0.85, z: 0.15, color: STEEL }),
+  P.torus(0.08, 0.008, { x: -0.42, y: 1.0, z: 0.3, color: STEEL }, 14),
+];
+/** The 61-K's gun about its trunnions (built along +z): the cradle, the receiver, the clip in its guide, the spring
+ * casing, the barrel (L long from z 0.4) and the slotted flash hider, the ring sight. */
+const k61Gun = (clip = 5, L = 2.3) => [
+  trunnion(0.42),
+  P.box(0.28, 0.26, 0.9, { z: 0.05, ...B }), P.box(0.18, 0.22, 0.7, { z: -0.6, color: STEEL }),
+  P.box(0.1, 0.07, 0.3, { y: 0.15, z: -0.45, color: STEEL }), P.box(0.06, 0.36, 0.06 + clip * 0.036, { y: 0.34, z: -0.45, color: AMMO }),
+  ...[-0.08, 0, 0.08].map((dz) => P.cone(0.025, 0.06, { y: 0.55, z: -0.45 + dz, color: 0x8a7a4a }, 6)),   // the top rounds' noses
+  tube(0.45, 0.8, 0.075, 0.075, S, 12), tube(0.4, L, 0.05, 0.04, S, 10),
+  P.cyl(0.07, 0.042, 0.38, { z: L + 0.58, rx: X, color: STEEL }, 10), ...Array.from({ length: 4 }, (_, i) => P.box(0.016, 0.1, 0.22, { x: Math.cos((i * Math.PI) / 2) * 0.06, y: Math.sin((i * Math.PI) / 2) * 0.06, z: L + 0.6, color: BLACK })),
+  P.box(0.03, 0.03, 0.5, { x: -0.2, y: 0.18, z: 0.6, color: STEEL }), P.torus(0.07, 0.007, { x: -0.2, y: 0.25, z: 0.85, color: STEEL }, 14),
+];
+
 export const buildRf61K = vehicle(() => {
   const fy = 0.5, ped = [0.36, 0.3, 0.3], base = fy + 0.06 + ped[2] + 0.03, p = 0.75, ty = 0.62;
   return {
     hull: grime(merge(aaPlatform({ len: 3.3, w: 0.95, fy, wr: 0.36, ww: 0.17, wz: [-1.2, 1.2], track: 1.55, out: 1.6, legs: 1.95, ped, pad: 0.18, k: 0.8 })), 1.0, 0.25),
-    turret: { geo: grime(merge([
-      P.cyl(0.55, 0.55, 0.06, { y: 0.03, ...B }, 20),
-      ...pair((s) => stationHull2(s * 0.2, [[0.35, 0.05, 0.3], [0.0, 0.05, ty + 0.12], [-0.4, 0.05, 0.35]])).flat(),
-      // the shield on the mount: the front plate with the slot for the barrel, the side wings folded back
-      plate([[-0.62, 0], [0.62, 0], [0.62, 0.62], [0.12, 0.62], [0.12, 0.4], [-0.12, 0.4], [-0.12, 0.62], [-0.62, 0.62]], 0.025, { ...B, y: 0.1, z: 0.58, rx: -0.08 }),
-      ...wings(0.62, [[0, 0], [0.42, 0], [0.42, 0.5], [0, 0.62]], 0.9, 0.025, 0.1, 0.58),
-      // the layers' seats left and right with their handwheels, the sight post on the left
-      ...seat(-0.55, 0.55, -0.35, 0.3), ...seat(0.55, 0.55, -0.35, 0.3),
-      ...handwheel(-0.33, 0.52, -0.05, 0.11), ...handwheel(0.33, 0.48, -0.05, 0.11),
-      P.box(0.05, 0.5, 0.05, { x: -0.42, y: 0.55, z: 0.15, color: STEEL }), P.box(0.18, 0.12, 0.25, { x: -0.42, y: 0.85, z: 0.15, color: STEEL }),
-      P.torus(0.08, 0.008, { x: -0.42, y: 1.0, z: 0.3, color: STEEL }, 14),
-    ]), 0.8, 0, 0.3), at: [0, base, 0] },
+    turret: { geo: grime(merge(k61Upper(ty)), 0.8, 0, 0.3), at: [0, base, 0] },
+    gun: { geo: elevated(k61Gun(), p), at: [0, ty, 0.05], pitch: 0 },
+    muzzle: muzzleAt(p, 3.07),
+    recoil: 0.1,
+  };
+});
+
+// ---------------------------------------------------------------- 72-K (M1940) 25 mm: the smaller ZU-7 carriage, the
+// 61-K's layout cut down (the mount and gun at 0.8 scale, the seven-round clip, the longer, thinner L/82 barrel)
+
+export const buildRf72K = vehicle(() => {
+  const fy = 0.42, ped = [0.3, 0.25, 0.24], base = fy + 0.05 + ped[2] + 0.03, p = 0.8, ty = 0.62, k = 0.8;
+  return {
+    hull: grime(merge(aaPlatform({ len: 2.8, w: 0.8, fy, wr: 0.3, ww: 0.15, wz: [-1.0, 1.0], track: 1.35, out: 1.35, legs: 1.65, ped, pad: 0.15, k: 0.7 })), 1.0, 0.25),
+    turret: { geo: grime(merge(k61Upper(ty)).scale(k, k, k), 0.8, 0, 0.3), at: [0, base, 0] },
+    gun: { geo: elevated(k61Gun(7, 2.55), p).scale(k, k, k), at: [0, ty * k, 0.04], pitch: 0 },
+    muzzle: muzzleAt(p, 3.32 * k),
+    recoil: 0.08,
+  };
+});
+
+// ---------------------------------------------------------------- DShK AA mount: the 12.7 mm DShK on the Kolesnikov
+// universal mount set up for air targets: the wheels' axle stays on the front leg, the trail opened into a tripod,
+// the column raised to full height, the shield left off; the gun at a steep angle, the AA ring foresight, the belt box
+
+export const buildRfDShKMount = vehicle(() => {
+  const my = 1.42, p = 0.95, hy = 0.55;
+  return {
+    hull: grime(merge([
+      // the tripod: the front leg (the axle with the two small spoked wheels on it) and the two rear legs opened out
+      P.cyl(0.11, 0.13, 0.22, { y: hy, ...B }, 12),
+      girder([0, hy, 0.08], [0, 0.26, 0.85], 0.04, 0.035, 0.03, 0.03),
+      P.box(0.9, 0.06, 0.06, { y: 0.26, z: 0.85, color: STEEL }),
+      ...gunWheel(-0.5, 0.26, 0.07, 'spoke', 0.85), ...gunWheel(0.5, 0.26, 0.07, 'spoke', 0.85),
+      ...pair((s) => [girder([s * 0.06, hy, -0.06], [s * 0.85, 0.04, -0.85], 0.035, 0.03, 0.025, 0.025),
+        P.box(0.16, 0.12, 0.03, { x: s * 0.86, y: 0.02, z: -0.86, ry: s * 0.78, color: STEEL }),                 // the spades
+        rod([s * 0.03, hy - 0.12, 0.25], [s * 0.42, 0.25, -0.42], 0.015)]).flat(),                              // the bracing stays
+      // the column raised to full height, its clamp ring and the locking handle
+      P.cyl(0.055, 0.065, my - hy - 0.08, { y: (my + hy) / 2 - 0.04, color: STEEL }, 10),
+      P.cyl(0.08, 0.08, 0.1, { y: hy + 0.2, color: STEEL }, 10), P.box(0.24, 0.02, 0.02, { x: 0.12, y: hy + 0.2, color: STEEL }),
+      P.box(0.22, 0.32, 0.12, { x: -0.25, y: 0.16, z: 0.2, color: AMMO }), P.box(0.22, 0.32, 0.12, { x: -0.25, y: 0.16, z: 0.36, color: AMMO }), // spare belt boxes
+    ]), 1.0, 0.3),
+    turret: { geo: merge([
+      P.cyl(0.07, 0.07, 0.12, { y: -0.06, color: STEEL }, 10),
+      ...pair((s) => P.box(0.03, 0.24, 0.18, { x: s * 0.09, y: 0.08, color: STEEL })).flat(),                    // the cradle fork
+      // the gunner's shoulder rests and the AA grips swung back on their arms
+      ...pair((s) => rod([s * 0.09, 0.1, 0], [s * 0.3, 0.05, -0.5], 0.015)).flat(),
+      ...pair((s) => P.box(0.16, 0.05, 0.05, { x: s * 0.3, y: 0.05, z: -0.52, color: DARK })).flat(),
+    ]), at: [0, my, 0] },
     gun: { geo: elevated([
-      trunnion(0.42),
-      // the cradle, the long receiver, the five-round clip standing in the feed guide, the spring casing round the barrel, the flash hider
-      P.box(0.28, 0.26, 0.9, { z: 0.05, ...B }), P.box(0.18, 0.22, 0.7, { z: -0.6, color: STEEL }),
-      P.box(0.1, 0.07, 0.3, { y: 0.15, z: -0.45, color: STEEL }), P.box(0.06, 0.36, 0.24, { y: 0.34, z: -0.45, color: AMMO }),
-      ...[-0.08, 0, 0.08].map((dz) => P.cone(0.025, 0.06, { y: 0.55, z: -0.45 + dz, color: 0x8a7a4a }, 6)),
-      tube(0.45, 0.8, 0.075, 0.075, S, 12), tube(0.4, 2.3, 0.05, 0.04, S, 10),
-      P.cyl(0.07, 0.042, 0.38, { z: 2.88, rx: X, color: STEEL }, 10), ...Array.from({ length: 4 }, (_, i) => P.box(0.016, 0.1, 0.22, { x: Math.cos((i * Math.PI) / 2) * 0.06, y: Math.sin((i * Math.PI) / 2) * 0.06, z: 2.9, color: BLACK })),
-      // the ring sight on the left of the cradle
-      P.box(0.03, 0.03, 0.5, { x: -0.2, y: 0.18, z: 0.6, color: STEEL }), P.torus(0.07, 0.007, { x: -0.2, y: 0.25, z: 0.85, color: STEEL }, 14),
-    ], p), at: [0, ty, 0.05], pitch: 0 },
+      P.box(0.12, 0.15, 0.62, { y: 0.1, z: -0.06, color: STEEL }), P.cyl(0.085, 0.085, 0.12, { y: 0.2, z: 0.07, rx: X, color: STEEL }, 12), // the receiver, the feed cover's drum
+      ...pair((s) => P.box(0.03, 0.12, 0.03, { x: s * 0.07, y: 0.08, z: -0.42, color: STEEL })).flat(), P.box(0.18, 0.025, 0.03, { y: 0.03, z: -0.42, color: STEEL }),
+      tube(0.25, 1.1, 0.03, 0.025, { y: 0.1, color: STEEL }, 8), ...Array.from({ length: 8 }, (_, k) => P.cyl(0.05, 0.05, 0.02, { y: 0.1, z: 0.32 + k * 0.06, rx: X, color: STEEL }, 10)), // the finned barrel
+      P.box(0.16, 0.05, 0.08, { y: 0.1, z: 1.38, color: STEEL }),                                                // the flat muzzle brake
+      P.box(0.02, 0.14, 0.02, { y: 0.2, z: 0.9, color: STEEL }), P.torus(0.14, 0.009, { y: 0.34, z: 0.9, color: STEEL }, 18),
+      P.box(0.28, 0.009, 0.009, { y: 0.34, z: 0.9, color: STEEL }), P.box(0.009, 0.28, 0.009, { y: 0.34, z: 0.9, color: STEEL }), // the AA ring foresight
+      P.box(0.03, 0.08, 0.03, { y: 0.21, z: -0.15, color: STEEL }),
+      P.box(0.13, 0.22, 0.3, { x: -0.14, y: 0.04, z: 0.02, color: AMMO }),                                        // the 50-round belt box on the left
+    ], p), at: [0, 0.12, 0], pitch: 0 },
+    muzzle: muzzleAt(p, 1.4, 0.22),
+    recoil: 0.05,
+  };
+});
+
+// ---------------------------------------------------------------- 61-K on the ZiS-5: the gun's mount bolted on a
+// pedestal in the middle of the flat bed, the side boards and the tailgate let down flat to give the crew room
+
+export const buildRf61KZiS5 = vehicle(() => {
+  const t = truckUnit({ length: 6.06, width: 2.24, color: BODY, dark: DARK, camo: 1, bonnet: 'square', body: 'flat', r: 0.45, axles: [4.6, 1.2] }), L = t.layout;
+  const bedZ = (L.bodyFront + L.rear) / 2, bedL = L.bodyFront - L.rear, fl = L.deck + 0.08, p = 0.75, ty = 0.62, sideH = 0.5;
+  return {
+    wheels: wheeled(L.axles, t.track, 0.45),
+    hull: grime(merge([
+      ...t.parts,
+      P.box(L.hw * 2, 0.06, bedL, { y: fl - 0.03, z: bedZ, ...B }),                                              // the plank floor
+      // the front board up, the side boards and the tailgate hanging down on their hinges
+      P.box(L.hw * 2, sideH, 0.05, { y: fl + sideH / 2, z: L.bodyFront - 0.03, ...B }),
+      ...pair((s) => [P.box(0.05, sideH, bedL - 0.1, { x: s * (L.hw + 0.03), y: fl - sideH / 2, z: bedZ, ...B }),
+        ...[-1.2, 0, 1.2].map((z) => P.box(0.07, 0.06, 0.1, { x: s * (L.hw + 0.02), y: fl - 0.02, z: bedZ + z, color: STEEL }))]).flat(2),
+      P.box(L.hw * 2, sideH, 0.05, { y: fl - sideH / 2, z: L.rear - 0.03, ...B }),
+      // the pedestal on its cross-braced base plate, the ready rounds in their racks along the bed
+      P.box(1.2, 0.08, 1.2, { y: fl + 0.04, z: bedZ - 0.2, color: STEEL }),
+      P.cyl(0.3, 0.36, 0.32, { y: fl + 0.24, z: bedZ - 0.2, ...B }, 18), P.cyl(0.34, 0.34, 0.05, { y: fl + 0.42, z: bedZ - 0.2, color: STEEL }, 20),
+      ...pair((s) => [0, 1, 2].map((k) => P.box(0.35, 0.22, 0.5, { x: s * 0.82, y: fl + 0.11, z: bedZ - 1.4 + k * 0.6, color: AMMO }))).flat(2),
+    ]), 1.0, 0.4),
+    turret: { geo: grime(merge(k61Upper(ty)), 0.8, 0, 0.3), at: [0, fl + 0.45, bedZ - 0.2] },
+    gun: { geo: elevated(k61Gun(), p), at: [0, ty, 0.05], pitch: 0 },
     muzzle: muzzleAt(p, 3.07),
     recoil: 0.1,
   };

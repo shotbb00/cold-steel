@@ -33,16 +33,17 @@ import { buildSowSherman, buildSowChurchill, buildSowM8 } from './sow42Tanks.js'
 import {
   buildFaSherman, buildFaShermanCmd, buildFaCalliope, buildFaWhizbang, buildFaKangaroo, buildFaGrant, buildFaPriest, buildFaSexton, buildFaAchilles,
   buildFaM3HT, buildFaM16, buildFaM3Cmd, buildFaCarrier, buildFaDaimler, buildFaHumber, buildFaM8,
-  buildFaMkVI, buildFaStuart, buildFaChaffee, buildFaCrusader, buildFaCrusaderAA, buildFaComet,
+  buildFaMkVI, buildFaStuart, buildFaChaffee, buildFaM19, buildFaCrusader, buildFaCrusaderAA, buildFaComet,
   buildFaChurchill, buildFaPershing, buildFaCenturion, buildFaHellcat, buildFaArcher, buildFaBishop,
 } from './sow42TanksFA.js';
 import {
-  buildFa2pdr, buildFa6pdr, buildFa17pdr, buildFaBofors, buildFa37AA, buildFa90mm, buildFa120mm, buildFa25pdr, buildFa105, buildFaLongTom, buildFaLandMattress,
+  buildFa2pdr, buildFa6pdr, buildFa17pdr, buildFaBofors, buildFa37AA, buildFaM55, buildFaM1_37, buildFa90mm, buildFa120mm, buildFa25pdr, buildFa105, buildFaLongTom, buildFaLandMattress,
 } from './sow42GunsFA.js';
 import {
   buildFaT66, buildFaT66E2, buildFaT27, buildFaLvtA1, buildFaLvtA4, buildFaShermanDD, buildFaJB1, buildFaJB2, buildFaJB10,
   buildFaHermesA1, buildFaCorporalE, buildFaHermesC, buildFaFlyingBombAir, buildFaRocketAir,
 } from './sow42NewFA.js';
+import { buildFaSCR270, buildFaSCR584, buildFaCPS1 } from './sow42RadarFA.js';
 import { buildFaMeteor, buildFaP80, buildFaVampire, buildFaMX324, buildFaXP79, buildFaRocketRam, buildFaLark, buildFaLark2, buildFaSkyhook, buildFaLarkFlight } from './sow42NewFA2.js';
 import { buildFaBL12Rail, buildFaBL18Rail, buildFaM1920Rail, buildFaGB1, buildFaAzon, buildFaBat, buildFaLittleBoy, buildFaFatMan, buildFaMkIII } from './sow42NewFA3.js';
 export const REG = {
@@ -127,6 +128,13 @@ export const REG = {
   'Bofors 40 mm': buildFaBofors,
   'M16 MGMC': buildFaM16,
   'Crusader AA': buildFaCrusaderAA,
+  'M55 quad .50 trailer': buildFaM55,
+  'M1 37 mm': buildFaM1_37,
+  'M19 GMC': buildFaM19,
+  // radar stations
+  'SCR-270': buildFaSCR270,
+  'SCR-584': buildFaSCR584,
+  'AN/CPS-1': buildFaCPS1,
   'QF 3.7-inch': buildFa37AA,
   'M1 90 mm': buildFa90mm,
   'M2 120 mm': buildFa120mm,

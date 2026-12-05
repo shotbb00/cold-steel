@@ -3,7 +3,8 @@
 // the barrel at a natural elevation built into the geometry (the export shows the rest pose only), no turntables.
 //   anti-tank   PaK 36 (spoked wheels, tubular trails, the small shield with its top folded back), PaK 38 (the long
 //               L/60 and its double-baffle brake, the spaced shield), PaK 40 (the wide low spaced shield, box trails)
-//   light flak  2 cm Flak 38 and Flakvierling 38 on their three-legged platforms, shields, seats, magazines
+//   light flak  2 cm Flak 38 and Flakvierling 38 on their three-legged platforms, shields, seats, magazines; 3.7 cm
+//               Flak 43 (the big shield, the clip from the left) on its platform; Sd.Kfz. 10/4 (the Flak 38 on the Demag)
 //   heavy flak  8.8 cm Flak 36 on its cross (the equilibrators, the recuperator over the barrel, the fuze setter, the
 //               shield), 10.5 cm Flak 38 (bigger cross, power rammer, data receivers, footplates), 12.8 cm Flak 40 on
 //               its static mount (the plinth, the tall pedestal, crew platforms with rails)
@@ -33,7 +34,7 @@ const once = (key, make) => (cache[key] ??= make());
 
 const Yv = new THREE.Vector3(0, 1, 0);
 /** A round bar from a to b ([x, y, z]), radius r at a and r2 at b. */
-function rod(a, b, r, o = S, n = 8, r2 = r) {
+export function rod(a, b, r, o = S, n = 8, r2 = r) {
   const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length();
   const g = P.cyl(r2, r, L, o, n);
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(Yv, d.normalize()));
@@ -49,7 +50,7 @@ function beam(a, b, w, h, o = B) {
   return g;
 }
 /** A plate w wide, h high, standing on its bottom edge's centre [x, y, z], leaning back by `lean`, turned by `yaw`. */
-function plate(w, h, [x, y, z], { lean = 0, yaw = 0, t = 0.03, o = B } = {}) {
+export function plate(w, h, [x, y, z], { lean = 0, yaw = 0, t = 0.03, o = B } = {}) {
   const g = P.box(w, h, t, o);
   g.translate(0, h / 2, 0); g.rotateX(-lean); g.rotateY(yaw); g.translate(x, y, z);
   return g;
@@ -235,10 +236,10 @@ const tripod = (R, cy, hr, w = 0.13) => [
   P.cyl(hr, hr * 1.1, 0.2, { y: cy, ...B }, 16),
 ];
 
-/** 2 cm Flak 38: one gun, the magazine from the left, the three-part shield, the gunner's seat behind. */
-export const buildSowAxFlak38_20 = (() => {
-  const cy = 0.26, tt = cy + 0.1, py = 0.98, e = 0.62, piv = [0, py, 0];
-  const hull = tripod(1.05, cy, 0.3);
+/** The 2 cm Flak 38's upper carriage (upper) and gun (gun, at zero elevation) over its turntable at y = tt: the
+ * magazine from the left, the three-part shield, the gunner's seat behind. */
+function flak38Top(tt) {
+  const py = tt + 0.62;
   const upper = [
     P.cyl(0.36, 0.36, 0.06, { y: tt + 0.03, ...D }, 18),                                                // the turntable
     P.box(0.46, 0.34, 0.5, { y: tt + 0.23, z: 0.02, ...B }),                                             // the upper carriage's housing
@@ -267,7 +268,13 @@ export const buildSowAxFlak38_20 = (() => {
     P.box(0.03, 0.03, 0.03, { x: 0.12, y: py + 0.25, z: 0.165, color: GLASS }),
     rod([0, py + 0.1, 0.5], [0, py + 0.2, 0.5], 0.012), P.torus(0.07, 0.008, { y: py + 0.27, z: 0.5, color: STEEL }, 14),          // the ring foresight
   ];
-  return mount({ hull, upper, gun, at: [0, tt, 0], pivot: piv, e, muzzle: 2.02, recoil: 0.05 });
+  return { upper, gun, py };
+}
+
+/** 2 cm Flak 38 on its three-legged platform. */
+export const buildSowAxFlak38_20 = (() => {
+  const cy = 0.26, tt = cy + 0.1, e = 0.62, { upper, gun, py } = flak38Top(tt);
+  return mount({ hull: tripod(1.05, cy, 0.3), upper, gun, at: [0, tt, 0], pivot: [0, py, 0], e, muzzle: 2.02, recoil: 0.05 });
 })();
 
 /** Flakvierling 38: four 2 cm guns in two pairs, the gunner between them, the wide shield, the bigger platform. */
@@ -306,6 +313,122 @@ export const buildSowAxFlakvierling = (() => {
     P.box(0.04, 0.04, 0.03, { y: py + 0.38, z: 0.155, color: GLASS }),
   ];
   return mount({ hull, upper, gun, at: [0, tt, 0], pivot: piv, e, muzzle: 2.02, recoil: 0.05 });
+})();
+
+// ---------------------------------------------------------------- 3.7 cm Flak 43 (towed), Sd.Kfz. 10/4
+
+const BRASS = 0x8a7a48;
+/** The 3.7 cm Flak 43's upper carriage, the big shield and the gun (zero elevation) over its turntable at y = tt: the
+ * side frames to the trunnions, the gunner's seat and handwheels on the left with the reflector sight, the loader's
+ * footboard on the right; the long gas-operated L/89, the eight-round clip lying in the feed from the left, the
+ * spring casing round the barrel, the conical flash hider. The Möbelwagen carries it too (sow42TanksAxis.js). */
+export function flak43Top(tt) {
+  const py = tt + 0.78;
+  const halfAt = (s) => [s * 0.67, tt + 0.12, 0.6];
+  const upper = [
+    P.cyl(0.5, 0.5, 0.07, { y: tt + 0.035, ...D }, 20),                                                  // the turntable
+    P.box(0.7, 0.3, 0.85, { y: tt + 0.22, z: -0.05, ...B }),                                             // the upper carriage's housing
+    ...pair((s) => prism([[-0.38, tt + 0.36], [0.38, tt + 0.36], [0.12, py + 0.07], [-0.12, py + 0.07]], s * 0.21, 0.04)), // the side frames
+    rod([-0.3, tt + 0.25, -0.3], [-0.55, tt + 0.38, -0.42], 0.03), ...seat(-0.6, tt + 0.45, -0.42, tt + 0.38),  // the gunner's seat on the left
+    ...handwheel(-0.5, tt + 0.62, -0.05, -0.25, 0.11), ...handwheel(-0.5, tt + 0.4, 0.2, -0.36, 0.09),
+    rod([-0.5, tt + 0.36, 0.1], [-0.5, py + 0.2, 0.1], 0.025), P.box(0.12, 0.14, 0.18, { x: -0.5, y: py + 0.27, z: 0.1, ...D }), // the reflector sight
+    P.box(0.1, 0.08, 0.02, { x: -0.5, y: py + 0.37, z: 0.15, rx: -0.6, color: GLASS }),
+    P.box(0.55, 0.04, 0.7, { x: 0.62, y: tt + 0.05, z: -0.3, color: STEEL }),                            // the loader's footboard
+    ...[0, 1].map((k) => P.box(0.36, 0.12, 0.42, { x: 0.62, y: tt + 0.13 + k * 0.12, z: -0.3, color: AMMO })), // clips ready in their box
+    // the shield: the low centre plate the gun elevates over, the two tall halves, the wings folded back, their struts
+    plate(0.62, 0.36, [0, tt + 0.4, 0.66], { lean: 0.12 }),
+    ...pair((s) => plate(0.76, 1.12, halfAt(s), { lean: 0.1, yaw: s * 0.15 })).flat(),
+    ...pair((s) => plate(0.46, 0.96, [s * 1.2, tt + 0.2, 0.42], { lean: 0.1, yaw: s * 0.75 })).flat(),
+    ...pair((s) => plate(0.62, 0.1, [s * 0.67, tt + 1.22, 0.49], { lean: 0.9, yaw: s * 0.15 })).flat(),  // the tops folded back
+    ...pair((s) => P.box(0.1, 0.07, 0.04, { x: s * 0.55, y: tt + 0.95, z: 0.55, ry: s * 0.15, color: HOLE })),
+    ...pair((s) => rod([s * 0.3, tt + 0.3, 0.3], [s * 0.6, tt + 0.5, 0.56], 0.025)).flat(),
+    ...pair((s) => rod([s * 0.3, tt + 0.1, 0.35], [s * 0.9, tt + 0.16, 0.52], 0.025)).flat(),
+  ];
+  const gun = [
+    rod([-0.26, py, 0], [0.26, py, 0], 0.04, S, 10),                                                     // the trunnions
+    P.box(0.26, 0.24, 1.0, { y: py - 0.02, z: 0.15, ...B }),                                             // the cradle
+    P.box(0.24, 0.32, 0.85, { y: py + 0.02, z: -0.55, ...D }),                                           // the breech casing
+    P.box(0.08, 0.06, 0.5, { x: -0.17, y: py + 0.08, z: -0.45, ...S }),                                  // the feed guide…
+    P.box(0.36, 0.06, 0.42, { x: -0.36, y: py + 0.07, z: -0.45, color: AMMO }),                          // …the clip lying in it
+    ...Array.from({ length: 8 }, (_, k) => P.cyl(0.02, 0.02, 0.38, { x: -0.2 - k * 0.042, y: py + 0.12, z: -0.43, rx: PI / 2, color: BRASS, surf: 'metal' }, 6)),
+    P.cyl(0.065, 0.065, 0.55, { y: py, z: 0.92, rx: PI / 2, ...S }, 12),                                 // the spring casing
+    tube(2.85, 0.045, 0.038, 0.6, py, 0, S, 10),                                                         // the L/89
+    P.cyl(0.07, 0.04, 0.3, { y: py, z: 3.6, rx: PI / 2, ...S }, 12), bore(0.03, 3.755, py),               // the conical flash hider
+    P.box(0.16, 0.05, 0.42, { y: py - 0.24, z: -0.75, rx: 0.4, ...S }),                                  // the spent-case chute
+    P.box(0.04, 0.3, 0.5, { y: py - 0.26, z: 0.0, ...S }),                                               // the elevating arc
+  ];
+  return { upper, gun, py, muzzle: 3.76 };
+}
+
+/** 3.7 cm Flak 43 on its firing platform: the Sd.Ah. 58's single axle still under it, the three legs out to their jacks. */
+export const buildSowAxFlak43 = (() => {
+  const cy = 0.46, tt = cy + 0.14, e = 0.6, t = flak43Top(tt);
+  const hull = [
+    ...tripod(1.75, cy, 0.5, 0.16),
+    P.box(1.1, 0.18, 1.3, { y: cy, z: -0.1, ...B }),                                                     // the platform's frame
+    P.box(1.3, 0.04, 1.0, { y: cy + 0.11, z: -0.15, color: STEEL }),                                     // its tread plate
+    rod([-0.95, 0.44, -0.25], [0.95, 0.44, -0.25], 0.05, S, 10),                                          // the trailer's axle…
+    ...pair((s) => [...gunWheel(s * 1.0, 0.44, 0.17, { z: -0.25, kind: 'dish', tyre: 0.1 }), P.box(0.14, 0.1, 0.4, { x: s * 0.72, y: 0.42, z: -0.25, color: STEEL })]).flat(), // …its wheels, the springs
+    P.torus(0.08, 0.022, { y: cy - 0.02, z: 1.9, rx: PI / 2, color: STEEL }, 10),                        // the towing eye on the front leg
+  ];
+  return mount({ hull, upper: t.upper, gun: t.gun, at: [0, tt, 0], pivot: [0, t.py, 0], e, muzzle: t.muzzle, recoil: 0.08 });
+})();
+
+/** Sd.Kfz. 10/4: the one-tonne Demag half-track with its flat platform body, the mesh sides folded down flat for the
+ * crew to work on, a 2 cm Flak 38 on its base in the middle; the small bonnet, the open cab with the windscreen
+ * folded down, the steered front wheels, the interleaved road wheels on the belt. */
+export const buildSowAxSdKfz10_4 = (() => {
+  const deck = 1.05, zc = -0.95, tt = deck + 0.16, e = 0.62, f = flak38Top(tt);
+  const tx = 0.68, wr = 0.29, wy = wr + 0.04, zs = [0.45, 0.07, -0.31, -0.69, -1.07, -1.45];
+  const spr = { z: 0.82, y: 0.44, r: 0.24 }, idl = { z: -1.95, y: 0.4, r: 0.24 };
+  const ring = (z) => ({ z, y: wy, r: wr + 0.03 });
+  const belt = [idl, ...zs.slice().sort((a, b) => a - b).map(ring), spr, ...zs.slice().sort((a, b) => b - a).map(ring)];
+  const mesh = (x0, x1, z0, z1, y) => {                                                                  // a side panel folded down flat: the frame, the mesh
+    const w = x1 - x0, l = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    return [P.box(w, 0.04, 0.05, { x: cx, y, z: z0, ...B }), P.box(w, 0.04, 0.05, { x: cx, y, z: z1, ...B }),
+      P.box(0.05, 0.04, l, { x: x0, y, z: cz, ...B }), P.box(0.05, 0.04, l, { x: x1, y, z: cz, ...B }),
+      ...Array.from({ length: Math.round(l / 0.15) }, (_, k) => P.box(w, 0.015, 0.015, { x: cx, y, z: z0 + (k + 0.5) * (l / Math.round(l / 0.15)), color: DARK })),
+      ...Array.from({ length: Math.max(1, Math.round(w / 0.15)) }, (_, k) => P.box(0.015, 0.015, l, { x: x0 + (k + 0.5) * (w / Math.max(1, Math.round(w / 0.15))), y, z: cz, color: DARK }))];
+  };
+  const hull = [
+    // the running gear: the belt, the sprocket in front, the idler behind, the road wheels in two rows, their swing arms
+    ...pair((s) => trackBelt(s * tx, belt, { width: 0.28, pitch: 0.12 })).flat(),
+    ...pair((s) => [...sprocket(s * tx, spr.y, spr.z, spr.r, 0.24, 12, BODY), ...sprocket(s * tx, idl.y, idl.z, idl.r, 0.24, 0, BODY)]).flat(),
+    ...pair((s) => zs.flatMap((z, i) => { const x = s * (tx + (i % 2 ? -0.07 : 0.07)); return [
+      P.cyl(wr, wr, 0.07, { x, y: wy, z, rz: PI / 2, ...B }, 16), P.cyl(wr * 0.35, wr * 0.35, 0.1, { x, y: wy, z, rz: PI / 2, ...S }, 8),
+      P.box(0.05, 0.06, 0.3, { x: s * 0.5, y: wy + 0.05, z: z + 0.1, rx: 0.3, ...S })]; })).flat(),
+    P.box(1.0, 0.16, 4.2, { y: 0.66, z: -0.1, ...S }),                                                    // the frame
+    // the steered front wheels on their axle, the mudguards over them
+    ...pair((s) => gunWheel(s * 0.8, 0.37, 0.18, { z: 1.85, kind: 'dish', tyre: 0.1 })).flat(),
+    rod([-0.75, 0.37, 1.85], [0.75, 0.37, 1.85], 0.04, S, 8), P.box(1.0, 0.08, 0.1, { y: 0.48, z: 1.85, ...S }),
+    ...pair((s) => [P.box(0.36, 0.03, 0.8, { x: s * 0.8, y: 0.86, z: 1.85, ...B }), P.box(0.36, 0.03, 0.3, { x: s * 0.8, y: 0.78, z: 2.35, rx: 0.5, ...B }),
+      P.box(0.36, 0.03, 0.3, { x: s * 0.8, y: 0.74, z: 1.33, rx: -0.6, ...B }), P.box(0.03, 0.2, 0.4, { x: s * 0.62, y: 0.78, z: 1.45, ...B })]).flat(),
+    // the bonnet, its louvres, the radiator grille, the lights
+    stationHull([[1.25, [[0, 0.72], [0.45, 0.72], [0.45, 1.15], [0.36, 1.25], [0, 1.27]]], [2.38, [[0, 0.72], [0.42, 0.72], [0.42, 1.05], [0.34, 1.12], [0, 1.14]]]], B),
+    ...pair((s) => Array.from({ length: 5 }, (_, k) => P.box(0.02, 0.05, 0.18, { x: s * 0.44, y: 1.05, z: 1.5 + k * 0.17, color: DARK }))).flat(),
+    P.box(0.72, 0.36, 0.04, { y: 0.92, z: 2.4, color: DARK }), ...Array.from({ length: 6 }, (_, k) => P.box(0.02, 0.32, 0.03, { x: -0.3 + k * 0.12, y: 0.92, z: 2.42, color: STEEL })),
+    ...headlight(-0.62, 1.0, 2.15, false), ...headlight(0.62, 1.0, 2.15, false),
+    // the open cab: the scuttle, the windscreen folded down onto the bonnet, the seats, the steering wheel
+    P.box(1.7, 0.32, 0.14, { y: 1.08, z: 1.22, ...B }),
+    P.box(1.5, 0.04, 0.46, { y: 1.27, z: 1.48, rx: 0.06, color: STEEL }), P.box(1.36, 0.02, 0.36, { y: 1.29, z: 1.48, rx: 0.06, color: GLASS }),
+    P.box(1.8, 0.06, 0.8, { y: 0.78, z: 0.8, ...B }),
+    ...pair((s) => P.box(0.06, 0.4, 0.8, { x: s * 0.9, y: 0.98, z: 0.8, ...B })).flat(),
+    ...[-0.4, 0.4].flatMap((x) => [P.box(0.5, 0.12, 0.45, { x, y: 0.92, z: 0.75, color: 0x4d5236 }), P.box(0.5, 0.4, 0.1, { x, y: 1.18, z: 0.5, color: 0x4d5236 })]),
+    rod([-0.4, 0.95, 1.12], [-0.4, 1.28, 0.95], 0.025), P.torus(0.17, 0.015, { x: -0.4, y: 1.28, z: 0.95, rx: PI / 2 + 0.5, color: STEEL }, 14),
+    // the platform body: the bed, its sides and tailboard folded down flat, ammunition boxes and jerrycans on it
+    P.box(1.86, 0.1, 2.75, { y: deck - 0.05, z: -0.95, ...B }),
+    P.box(1.86, 0.36, 0.06, { y: deck - 0.28, z: 0.4, ...B }),                                           // the bulkhead behind the seats
+    ...pair((s) => P.box(0.06, 0.3, 2.75, { x: s * 0.9, y: deck - 0.2, z: -0.95, ...B })).flat(),
+    ...pair((s) => mesh(s > 0 ? 0.93 : -1.43, s > 0 ? 1.43 : -0.93, -2.28, 0.35, deck - 0.03)).flat(),
+    ...mesh(-0.9, 0.9, -2.75, -2.32, deck - 0.03),
+    ...pair((s) => [-0.6, 0.4].map((z) => rod([s * 0.93, deck - 0.03, -0.95 + z], [s * 0.93, deck - 0.03, -0.95 + z + 0.12], 0.03))).flat(2), // the hinges
+    ...pair((s) => [0, 1].map((k) => P.box(0.4, 0.22, 0.3, { x: s * 0.62, y: deck + 0.11, z: -1.95 + k * 0.33, color: AMMO }))).flat(),
+    ...jerrycan(0.65, deck, 0.1), ...jerrycan(-0.65, deck, 0.1),
+    P.cyl(0.42, 0.46, 0.12, { y: deck + 0.06, z: zc, ...B }, 18),                                         // the flak's base on the bed
+    P.box(0.3, 0.12, 0.12, { y: 0.66, z: -2.32, color: STEEL }), P.torus(0.06, 0.02, { y: 0.62, z: -2.42, rx: PI / 2, color: STEEL }, 10), // the tow hook
+  ];
+  const at = (g) => merge(g).translate(0, 0, zc);
+  return mount({ hull, upper: [at(f.upper)], gun: [at(f.gun)], at: [0, tt, zc], pivot: [0, f.py, zc], e, muzzle: 2.02, recoil: 0.05 });
 })();
 
 // ---------------------------------------------------------------- heavy flak

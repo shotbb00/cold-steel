@@ -234,13 +234,11 @@ export const buildSlT90 = statics('t90', () => {
 // ---------------------------------------------------------------- Type 98 20 mm: the Army's machine cannon off its
 // wheels on its tripod: three splayed legs with their feet, the pedestal, the gunner's seat behind, the top magazine
 
-export const buildSlT98Aa = statics('t98aa', () => {
+/** The Type 98's mount from the hub up (the hub's foot at y = 0.31): pedestal, carriage, the gunner's seat, the gun. */
+const t98Mount = () => {
   const e = 0.6, ty = 1.1, tz = 0.02;
-  const legs = [0, 2.2, -2.2].map((a) => [Math.sin(a) * 1.25, 0.05, Math.cos(a) * 1.25]);
   return [
     P.cyl(0.18, 0.2, 0.22, { y: 0.42, color: DARK }, 12),                                                      // the hub
-    ...legs.flatMap((f) => [beam([0, 0.44, 0], f, 0.08, 0.1, BODY), P.cyl(0.11, 0.13, 0.05, { x: f[0], y: 0.025, z: f[2], color: STEEL }, 10),
-      P.cyl(0.025, 0.025, 0.22, { x: f[0], y: 0.13, z: f[2], color: STEEL }, 6), P.box(0.06, 0.04, 0.12, { x: f[0], y: 0.24, z: f[2], color: STEEL })]),
     P.cyl(0.11, 0.15, 0.46, { y: 0.74, color: BODY, ...C }, 12),                                               // the pedestal
     P.cyl(0.22, 0.22, 0.06, { y: 0.98, color: DARK }, 16),                                                      // the traverse ring
     P.box(0.42, 0.05, 0.42, B({ y: 1.02, z: 0.0 })),
@@ -250,7 +248,6 @@ export const buildSlT98Aa = statics('t98aa', () => {
     beam([0, 1.02, -0.15], [0, 0.78, -0.62], 0.06, 0.06, STEEL), ...seat(0, 0.8, -0.66),
     ...pair((s) => beam([0, 0.9, -0.4], [s * 0.25, 0.55, -0.35], 0.04, 0.04, STEEL)).flat(),
     ...handwheel(0.2, 1.06, -0.12, 0.09),
-    P.box(0.3, 0.22, 0.2, { x: 0.85, y: 0.11, z: -0.65, color: AMMO }), P.box(0.06, 0.03, 0.2, { x: 0.85, y: 0.235, z: -0.65, color: STEEL }), // a magazine box
     aim([
       P.box(0.14, 0.18, 0.62, { z: -0.04, color: STEEL }),                                                     // the receiver
       bore(0.042, 0.25, 0.58, 0, 0, STEEL), bore(0.024, 0.55, 1.5, 0, 0, STEEL, 0.022),
@@ -261,6 +258,15 @@ export const buildSlT98Aa = statics('t98aa', () => {
       P.box(0.02, 0.22, 0.02, { y: 0.17, z: 0.3, rz: PI / 2, color: STEEL }),
       P.box(0.02, 0.1, 0.02, { y: 0.12, z: -0.3, color: STEEL }),
     ], e, [0, ty, tz]),
+  ];
+};
+export const buildSlT98Aa = statics('t98aa', () => {
+  const legs = [0, 2.2, -2.2].map((a) => [Math.sin(a) * 1.25, 0.05, Math.cos(a) * 1.25]);
+  return [
+    ...legs.flatMap((f) => [beam([0, 0.44, 0], f, 0.08, 0.1, BODY), P.cyl(0.11, 0.13, 0.05, { x: f[0], y: 0.025, z: f[2], color: STEEL }, 10),
+      P.cyl(0.025, 0.025, 0.22, { x: f[0], y: 0.13, z: f[2], color: STEEL }, 6), P.box(0.06, 0.04, 0.12, { x: f[0], y: 0.24, z: f[2], color: STEEL })]),
+    ...t98Mount(),
+    P.box(0.3, 0.22, 0.2, { x: 0.85, y: 0.11, z: -0.65, color: AMMO }), P.box(0.06, 0.03, 0.2, { x: 0.85, y: 0.235, z: -0.65, color: STEEL }), // a magazine box
   ];
 }, 1.0, 0.05);
 
@@ -556,6 +562,81 @@ export const buildSlType10Isuzu = vehicle(() => {
           P.box(0.04, 0.08, 0.3, { x, y: 0.0, z: 2.0, color: STEEL })]),
         P.box(1.4, 0.04, 0.5, { y: -0.04, z: 0.0, color: STEEL }),                                              // the blast plate at the back
       ], e, at),
+    ]), 1.0, 0.4),
+  };
+});
+
+// ---------------------------------------------------------------- Type 4 40 mm: the Navy's copy of the Bofors L/60
+// (from guns taken in 1942) on the four-wheel carriage let down on its jacks: the box chassis, both axles' disc
+// wheels lifted clear, the side outriggers and the end legs out to their pads; the open mount (no shield), the two
+// layers' seats with their handwheels, the big Japanese ring sights on posts either side instead of the reflector
+// sights, the four-round clip in the auto-loader, the recoil spring, the long slim flash hider
+
+const jackPad = (x, z, y) => [P.cyl(0.07, 0.08, 0.32, { x, y: y - 0.06, z, color: STEEL }, 10), P.cyl(0.035, 0.035, y, { x, y: y / 2, z, color: STEEL }, 6),
+  P.cyl(0.2, 0.23, 0.06, { x, y: 0.03, z, color: DARK }, 14), P.box(0.24, 0.025, 0.025, { x, y: y + 0.14, z, color: STEEL })];
+export const buildSlT4Aa40 = statics('t4aa40', () => {
+  const e = 0.68, fy = 0.5, ty = 1.2, at = [0, ty, 0.05];
+  return [
+    // the chassis, the axles and their wheels hanging clear of the ground, the mudguards
+    P.box(0.52, 0.26, 3.3, B({ y: fy })), P.box(0.44, 0.04, 2.0, B({ y: fy + 0.15 })),
+    ...[1.3, -1.3].flatMap((z) => [P.box(1.5, 0.1, 0.12, { y: 0.46, z, color: STEEL }), ...pair((s) => [...wheel(s * 0.8, 0.46, 0.4, 0.2, 'disc', z),
+      P.box(0.3, 0.03, 0.75, B({ x: s * 0.8, y: 0.92, z })), P.box(0.3, 0.03, 0.3, B({ x: s * 0.8, y: 0.82, z: z + 0.47, rx: 0.7 }))]).flat()]),
+    // the outriggers swung out and the end legs, each to its jack
+    ...pair((s) => [beam([s * 0.24, fy, 0], [s * 1.8, 0.36, 0], 0.16, 0.18), ...jackPad(s * 1.86, 0, 0.38),
+      beam([s * 0.24, fy - 0.05, 0.45], [s * 1.2, 0.4, 0.05], 0.06, 0.06, STEEL)]).flat(),
+    ...[1, -1].flatMap((d) => [beam([0, fy, d * 1.6], [0, 0.38, d * 2.05], 0.2, 0.18), ...jackPad(0, d * 2.1, 0.38)]),
+    P.torus(0.1, 0.028, { y: 0.45, z: 2.3, rx: PI / 2, color: STEEL }, 10),                                    // the towing eye
+    P.cyl(0.6, 0.64, 0.14, B({ y: 0.7 }), 22), P.cyl(0.56, 0.56, 0.05, { y: 0.79, color: STEEL }, 22),          // the base ring
+    // the upper carriage: the turntable floor, the footboards, the side frames up to the trunnions
+    P.cyl(0.62, 0.62, 0.06, B({ y: 0.84 }), 22), ...pair((s) => P.box(0.5, 0.04, 0.8, B({ x: s * 0.72, y: 0.84, z: -0.05 }))).flat(),
+    ...pair((s) => cheek(s * 0.25, [[-0.4, 0.86], [0.4, 0.86], [0.18, ty + 0.1], [-0.2, ty + 0.1]], 0.05)),
+    P.cyl(0.05, 0.05, 0.62, { y: ty, z: 0.05, rz: PI / 2, color: STEEL }, 10),
+    // the layers: the seat on its arm, the handwheel on its column, the ring sight on a tall post
+    ...pair((s) => [
+      ...seat(s * 0.75, 1.15, -0.35), P.box(0.05, 0.3, 0.05, { x: s * 0.75, y: 1.0, z: -0.3, color: STEEL }),
+      P.box(0.06, 0.4, 0.06, { x: s * 0.6, y: 1.06, z: 0.25, color: STEEL }), ...handwheel(s * 0.66, 1.3, 0.25, 0.12),
+      P.box(0.04, 0.7, 0.04, { x: s * 0.55, y: 1.3, z: 0.42, color: STEEL }), P.torus(0.17, 0.01, { x: s * 0.55, y: 1.78, z: 0.46, color: STEEL }, 18),
+      P.box(0.34, 0.015, 0.015, { x: s * 0.55, y: 1.78, z: 0.46, color: STEEL }), P.box(0.015, 0.34, 0.015, { x: s * 0.55, y: 1.78, z: 0.46, color: STEEL }),
+      P.box(0.04, 0.04, 0.14, { x: s * 0.55, y: 1.74, z: 0.12, color: STEEL }),                                     // the backsight
+    ]).flat(),
+    ...[-0.55, -0.85].map((z) => P.box(0.3, 0.2, 0.22, { x: 1.0, y: 0.94, z, color: WOOD })),                   // ready-use clip boxes
+    aim([
+      P.box(0.3, 0.34, 1.05, B({ z: -0.12 })),                                                                  // the breech casing
+      ...pair((s) => P.box(0.03, 0.48, 0.06, { x: s * 0.09, y: 0.4, z: -0.28, color: STEEL })).flat(),          // the auto-loader's guides
+      ...[0, 1, 2, 3].map((k) => P.cyl(0.028, 0.028, 0.48, { y: 0.22 + k * 0.065, z: -0.24, rx: PI / 2, color: BRASS }, 8)), // the clip of four
+      P.box(0.2, 0.03, 0.08, { y: 0.47, z: -0.24, color: STEEL }),
+      P.box(0.2, 0.06, 0.4, { y: -0.25, z: -0.55, rx: 0.35, color: STEEL }),                                    // the spent-case chute
+      bore(0.075, 0.4, 0.95, 0, 0, STEEL), bore(0.048, 0.4, 2.6, 0, 0, BODY, 0.04),                             // the recoil spring, the barrel
+      bore(0.055, 1.15, 1.25, 0, 0, STEEL),
+      bore(0.044, 2.6, 2.95, 0, 0, STEEL, 0.07, 12), P.cyl(0.05, 0.05, 0.02, { z: 2.96, rx: PI / 2, color: 0x1c1d18 }, 10), // the long flash hider
+    ], e, at),
+  ];
+}, 1.0, 0.1);
+
+// ---------------------------------------------------------------- Type 98 20 mm on the Type 94 truck: the six-wheeled
+// lorry (two driven rear axles) with its plank sides let down, the gun's pedestal bolted on a cross-beam base in the
+// middle of the bed, ammunition chests along the sides
+
+const T94 = { length: 5.4, width: 1.9, bonnet: 'square', r: 0.42, axles: [4.1, 1.3, 0.45] };
+export const buildSlT98Truck = vehicle(() => {
+  const t = truckUnit({ color: BODY, dark: DARK, camo: 1, ...T94, body: 'flat' }), L = t.layout;
+  const bedZ = (L.bodyFront + L.rear) / 2, bedL = L.bodyFront - L.rear, y0 = L.deck + 0.08, mz = bedZ - 0.3;
+  return {
+    wheels: wheeled(L.axles, t.track, T94.r),
+    hull: grime(merge([
+      ...t.parts,
+      // the front board up, the sides and tailgate hinged down (the crew works over them)
+      P.box(L.hw * 2, 0.4, 0.05, B({ y: y0 + 0.2, z: L.bodyFront - 0.03 })),
+      ...pair((s) => P.box(0.05, 0.36, bedL - 0.1, B({ x: s * (L.hw + 0.04), y: y0 - 0.18, z: bedZ }))).flat(),
+      P.box(L.hw * 2 - 0.1, 0.05, 0.36, B({ y: y0 - 0.18, z: L.rear - 0.04 })),
+      // the base: a timber crib on crossed beams raising the gun over the cab, the bolts
+      P.box(1.5, 0.1, 0.16, { y: y0 + 0.05, z: mz, color: STEEL }), P.box(0.16, 0.1, 1.5, { y: y0 + 0.05, z: mz, color: STEEL }),
+      ...[0, 1, 2].map((k) => P.box(k % 2 ? 0.9 : 0.3, 0.13, k % 2 ? 0.3 : 0.9, { x: 0, y: y0 + 0.165 + k * 0.13, z: mz, color: WOOD })),
+      ...[-1, 1].flatMap((a) => [-1, 1].map((b) => P.box(0.3, 0.13, 0.3, { x: a * 0.3, y: y0 + 0.295, z: mz + b * 0.3, color: WOOD }))),
+      merge(t98Mount()).translate(0, y0 + 0.49 - 0.31, mz),
+      // ammunition chests along the sides, a spare magazine rack
+      ...pair((s) => [-0.6, 0.65].map((dz) => P.box(0.3, 0.24, 0.5, { x: s * (L.hw - 0.22), y: y0 + 0.12, z: bedZ + dz, color: WOOD }))).flat(),
+      P.box(0.5, 0.3, 0.2, { x: 0.55, y: y0 + 0.15, z: L.rear + 0.25, color: AMMO }),
     ]), 1.0, 0.4),
   };
 });

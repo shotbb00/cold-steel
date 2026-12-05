@@ -535,3 +535,91 @@ export const buildFaLandMattress = vehicle(() => {
     recoil: 0.02,
   };
 });
+
+// ================================================================ light AA
+
+/** A .50 cal M2 HB along +z with its receiver at (x, y, z): the receiver, the back plate's grips, the barrel and its
+ * perforated jacket's collar, the flash hider. */
+const m2hb = (x, y, z) => [
+  S(0.11, 0.14, 0.62, { x, y, z }), S(0.08, 0.05, 0.08, { x, y: y - 0.03, z: z - 0.35 }),
+  stube(z + 0.31, z + 1.45, 0.03, { x, y: y + 0.02 }), stube(z + 0.31, z + 0.5, 0.045, { x, y: y + 0.02 }),
+  P.cyl(0.04, 0.032, 0.1, { x, y: y + 0.02, z: z + 1.48, rx: HP, color: STEEL }, 8), bore(z + 1.53, 0.016, { x, y: y + 0.02 }),
+];
+
+// ---------------------------------------------------------------- M55: the M45 Maxson quad .50 mount on the M20
+// trailer, set down on its four corner jacks; the armoured tub, the gunner's curved shield with the reflector sight
+// over it, two .50s each side in their trays with the big ammunition chests outboard, the battery box at the back
+export const buildFaM55 = vehicle(() => {
+  const a = 0.5, fy = 0.62;
+  return {
+    hull: grime(merge([
+      B(1.6, 0.16, 2.4, { y: fy }), ...pair((s) => B(0.1, 0.24, 2.5, { x: s * 0.82, y: fy - 0.04 })).flat(),   // the trailer's bed and side members
+      ...pair((s) => [...wheel(s * 1.02, 0.42, 0, 0.42, 0.22, { tread: 14, lugs: true }), S(0.3, 0.08, 0.1, { x: s * 0.88, y: 0.45, z: 0 }),
+        B(0.3, 0.03, 1.0, { x: s * 1.02, y: 0.92, z: 0 }), B(0.3, 0.03, 0.3, { x: s * 1.02, y: 0.82, z: 0.6, rx: 0.7 }), B(0.3, 0.03, 0.3, { x: s * 1.02, y: 0.82, z: -0.6, rx: -0.7 })]).flat(), // the wheels and their mudguards
+      ...[[-0.78, 1.15], [0.78, 1.15], [-0.78, -1.15], [0.78, -1.15]].flatMap(([x, z]) => jack(x * 1.12, z, fy - 0.08, 0.16)), // the corner jacks
+      beam([0, fy, 1.2], [0, 0.42, 2.05], 0.12, 0.12), P.torus(0.08, 0.025, { y: 0.42, z: 2.14, rx: HP, color: STEEL }, 10), // the drawbar, the lunette
+      S(0.06, 0.4, 0.06, { y: 0.22, z: 1.9 }),                                                                   // its prop stand
+      P.cyl(0.5, 0.55, 0.14, cam({ y: fy + 0.15 }), 20), P.cyl(0.48, 0.48, 0.04, { y: fy + 0.24, color: STEEL }, 20), // the mount's base ring
+    ]), 1, 0.3),
+    turret: { geo: grime(merge([
+      P.cyl(0.42, 0.46, 0.4, { y: 0.2, color: STEEL }, 16),                                                    // the turret's armoured lower body
+      B(0.62, 0.45, 0.62, { y: 0.45, z: -0.05 }),                                                              // the gunner's tub
+      B(0.7, 0.45, 0.35, { y: 0.35, z: -0.48 }), S(0.6, 0.04, 0.36, { y: 0.58, z: -0.48 }),                  // the battery and charger box at the back
+      ...seat(0, 0.75, -0.2, 0.5), S(0.4, 0.04, 0.15, { y: 0.42, z: 0.3 }),                                    // the gunner's seat, the foot rest
+      ...pair((s) => S(0.04, 0.35, 0.06, { x: s * 0.2, y: 0.85, z: 0.15, rx: -0.4 })).flat(),                  // the control handles
+      ...pair((s) => B(0.06, 0.5, 0.42, { x: s * 0.36, y: 0.85, z: 0.0 })).flat(),                              // the trunnion brackets
+    ]), 0.8, 0, 0.3), at: [0, fy + 0.26, 0] },
+    gun: { geo: laid(a, [
+      pinX(-0.72, 0.72, 0, 0, 0.04),
+      // the gunner's shield: the curved front (three plates), its top folded back, the sight's window
+      B(0.56, 0.62, 0.03, { y: 0.14, z: 0.32 }), ...pair((s) => B(0.24, 0.62, 0.03, { x: s * 0.37, y: 0.14, z: 0.27, ry: s * 0.5 })).flat(),
+      B(0.56, 0.14, 0.03, { y: 0.5, z: 0.27, rx: -0.6 }), P.box(0.22, 0.12, 0.035, { y: 0.28, z: 0.33, color: 0x1c1d18 }),
+      S(0.04, 0.2, 0.04, { y: 0.55, z: 0.12 }), S(0.16, 0.12, 0.08, { y: 0.68, z: 0.12 }), P.box(0.14, 0.1, 0.02, { y: 0.72, z: 0.17, rx: -0.5, color: GLASS }), // the reflector sight
+      // each side: the tray with its two guns one over the other, the ammunition chests outboard
+      ...pair((s) => [
+        B(0.05, 0.58, 0.8, { x: s * 0.5, y: 0.12, z: 0.0 }), S(0.36, 0.05, 0.75, { x: s * 0.66, y: -0.18, z: 0.0 }),
+        ...m2hb(s * 0.62, 0.0, 0.0), ...m2hb(s * 0.62, 0.28, 0.0),
+        B(0.22, 0.62, 0.48, { x: s * 0.86, y: 0.12, z: -0.12, color: 0x4a4c38 }), S(0.24, 0.03, 0.5, { x: s * 0.86, y: 0.44, z: -0.12 }),
+        ...[0.0, 0.28].map((y) => S(0.1, 0.04, 0.16, { x: s * 0.74, y: y + 0.07, z: -0.05 })),              // the feed chutes
+      ]).flat(),
+    ]), at: [0, 0.82, 0.05], pitch: 0 },
+    muzzle: muzzleAt(a, 1.53),
+    recoil: 0.02,
+  };
+});
+
+// ---------------------------------------------------------------- 37 mm Gun M1A2 on Carriage M3A1: the four-wheel
+// carriage let down on its outriggers and jacks, the long thin barrel with the recoil spring round its breech end,
+// the 10-round clip lying in the feed on the left, the two layers' seats with their handwheels and sights
+export const buildFaM1_37 = vehicle(() => {
+  const a = 0.7;
+  return {
+    hull: grime(merge([
+      B(0.46, 0.22, 3.3, { y: 0.46 }),                                                                         // the chassis
+      ...[1.3, -1.3].flatMap((z) => [S(1.36, 0.09, 0.11, { y: 0.44, z }), ...pair((s) => wheel(s * 0.74, 0.44, z, 0.38, 0.18, { tread: 14 })).flat(),
+        ...pair((s) => [B(0.3, 0.03, 0.5, { x: s * 0.74, y: 0.88, z }), B(0.3, 0.03, 0.3, { x: s * 0.74, y: 0.77, z: z + 0.35, rx: 0.65 }), B(0.3, 0.03, 0.3, { x: s * 0.74, y: 0.77, z: z - 0.35, rx: -0.65 }),
+          S(0.4, 0.04, 0.05, { x: s * 0.44, y: 0.86, z })]).flat()]),
+      ...pair((s) => [beam([s * 0.2, 0.46, 0], [s * 1.6, 0.32, 0], 0.15, 0.16, {}, 0.11, 0.11), ...jack(s * 1.67, 0, 0.34)]).flat(),
+      ...[1, -1].flatMap((d) => [beam([0, 0.46, d * 1.6], [0, 0.34, d * 1.9], 0.18, 0.16), ...jack(0, d * 1.96, 0.36)]),
+      P.torus(0.09, 0.026, { y: 0.44, z: 2.12, rx: HP, color: STEEL }, 10), S(0.08, 0.08, 0.18, { y: 0.44, z: 2.0 }),
+      P.cyl(0.55, 0.6, 0.12, cam({ y: 0.62 }), 20), P.cyl(0.52, 0.52, 0.04, { y: 0.7, color: STEEL }, 20),
+    ]), 1, 0.3),
+    turret: { geo: grime(merge([
+      B(0.8, 0.07, 0.9, { y: 0.035 }), ...pair((s) => B(0.55, 0.04, 0.6, { x: s * 0.62, y: 0.02, z: 0.0 })),
+      ...pair((s) => B(0.07, 0.58, 0.55, { x: s * 0.22, y: 0.35, z: 0.05 })),                                  // the side frames
+      ...pair((s) => [...seat(s * 0.7, 0.4, -0.25, 0.04), ...handwheel(s * 0.62, 0.58, 0.2, 0.11, 'z'),
+        S(Math.abs(0.62 - 0.26), 0.05, 0.05, { x: s * 0.44, y: 0.58, z: 0.3 }),
+        S(0.04, 0.45, 0.04, { x: s * 0.55, y: 0.88, z: 0.32 }), ...scope(s * 0.55, 1.12, 0.32, 0.36, 1.1)]).flat(),
+    ]), 0.8, 0, 0.3), at: [0, 0.72, 0] },
+    gun: { geo: laid(a, [
+      B(0.24, 0.28, 1.15, { z: -0.15 }), pinX(-0.28, 0.28, 0, 0, 0.045),                                      // the receiver in its cradle, the trunnions
+      S(0.36, 0.08, 0.5, { x: -0.3, y: 0.08, z: -0.2 }),                                                       // the feed tray on the left…
+      ...Array.from({ length: 10 }, (_, k) => P.cyl(0.022, 0.022, 0.36, { x: -0.18 - k * 0.04, y: 0.15, z: -0.22, rx: HP, color: BRASS, surf: 'metal' }, 6)), // …a clip of ten rounds lying in it
+      S(0.18, 0.06, 0.38, { y: -0.22, z: -0.6, rx: 0.4 }),                                                     // the case chute
+      S(0.05, 0.28, 0.4, { y: -0.26, z: 0.05 }),                                                               // the elevating arc
+      stube(0.42, 1.1, 0.07), tube(0.42, 2.45, 0.042, 0.034), P.cyl(0.042, 0.042, 0.08, { z: 2.42, rx: HP, color: STEEL }, 10), bore(2.46, 0.019),
+    ]), at: [0, 0.62, 0.05], pitch: 0 },
+    muzzle: muzzleAt(a, 2.46),
+    recoil: 0.1,
+  };
+});
